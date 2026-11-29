@@ -20,6 +20,8 @@ import { useDispatch } from "react-redux";
 import ProductImage from "../atoms/productImage";
 import AddCommasToNumber from "../../lib/util/addComma";
 import AddToCartIcon from "./AddToCartIcon";
+import { toast } from "react-toastify";
+import useStoreStatus from "../../lib/hooks/useStoreStatus";
 import useAuth from "../../lib/hooks/useAuth";
 import { setCartCount, setCarte } from "../../redux/cart";
 
@@ -35,6 +37,7 @@ export default function ProductItem({
   product_image,
   product_total,
   out_of_stock,
+  is_disabled,
   productNameMaxLength,
   productDesMaxLength,
   product_name,
@@ -54,6 +57,10 @@ export default function ProductItem({
   const [decrement] = useDecrementMutation();
   const [deleteSingleCart] = useDeleteSingleCartMutation();
   const navigate = useNavigate();
+  const { isOpen, message: closedMessage } = useStoreStatus();
+  // Ordering (adding / increasing) is blocked while the market is closed or
+  // an admin disabled this product. Removing items is always allowed.
+  const canOrder = isOpen && !is_disabled;
 
   useEffect(() => {
     const cartItem = carter.find((item) => item.product_id._id === _id);
@@ -71,7 +78,11 @@ export default function ProductItem({
     }
     try {
       const response = await increment({ id: productId });
-      if (response.data) {
+      if (response.error) {
+        toast.error(
+          response.error?.data?.message || "Could not update your cart.",
+        );
+      } else if (response.data) {
         const updatedCartData = await axios.get(`${baseUrl}cart/get/${userId}`);
         const cart = updatedCartData.data.cart;
         dispatch(setCarte(cart));
@@ -138,11 +149,23 @@ export default function ProductItem({
       return;
     }
     if (out_of_stock) return; // guard against stray clicks/enter key
+    if (!isOpen) {
+      toast.info(closedMessage);
+      return;
+    }
+    if (is_disabled) {
+      toast.info("This product is currently unavailable for ordering.");
+      return;
+    }
     setIsAddingToCart(true);
     const postDataInfo = { customer_id: userId, product_id: _id };
     try {
       const res = await addToCart(postDataInfo);
-      if (res.data.product) {
+      if (res.error) {
+        toast.error(res.error?.data?.message || "Could not add to cart.");
+        return;
+      }
+      if (res.data?.product) {
         const updatedCartData = await axios.get(`${baseUrl}cart/get/${userId}`);
         const cart = updatedCartData.data.cart;
         dispatch(setCarte(cart));
@@ -188,7 +211,11 @@ export default function ProductItem({
             <AddToCartIcon
               isSelected={showQuantityDiv}
               isLoading={isAddingToCart}
-              disabled={out_of_stock || product_total <= 0}
+              disabled={
+                out_of_stock ||
+                product_total <= 0 ||
+                (!showQuantityDiv && !canOrder)
+              }
               onClick={() =>
                 showQuantityDiv
                   ? handleRemoveFromCart(cartId)
@@ -213,6 +240,22 @@ export default function ProductItem({
             className="text-red-600 font-semibold mb-1"
           >
             Out of Stock
+          </Typography>
+        )}
+        {!out_of_stock && is_disabled && (
+          <Typography
+            variant="small"
+            className="text-amber-700 font-semibold mb-1"
+          >
+            Currently unavailable
+          </Typography>
+        )}
+        {!out_of_stock && !is_disabled && !isOpen && (
+          <Typography
+            variant="small"
+            className="text-red-600 font-semibold mb-1"
+          >
+            Market closed
           </Typography>
         )}
         <Typography
@@ -245,7 +288,9 @@ export default function ProductItem({
                 </div>
                 <button
                   onClick={() => handleIncrement(cartId)}
-                  className="px-3 rounded-[6px] bg-mainGreen text-white flex justify-center items-center"
+                  disabled={!canOrder}
+                  aria-label="Increase quantity"
+                  className="px-3 rounded-[6px] bg-mainGreen text-white flex justify-center items-center disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   +
                 </button>

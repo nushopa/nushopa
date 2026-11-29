@@ -4,10 +4,13 @@ import { useDispatch } from "react-redux";
 import { Helmet } from "react-helmet-async";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 
+import { toast } from "react-toastify";
+import useStoreStatus from "../../lib/hooks/useStoreStatus";
 import axiosClient from "../../lib/axiosClient";
 import useAuth from "../../lib/hooks/useAuth";
 import AddCommasToNumber from "../../lib/util/addComma";
 import ProductImage from "../../components/atoms/productImage";
+import BackButton from "../../components/atoms/BackButton";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { setCartCount, setCarte } from "../../redux/cart";
 import {
@@ -151,6 +154,10 @@ export default function ProductDescription() {
 
   const stock = Number(product?.product_total) || 0;
   const outOfStock = Boolean(product && (product.out_of_stock || stock <= 0));
+  const { isOpen, message: closedMessage } = useStoreStatus();
+  const isDisabled = Boolean(product?.is_disabled);
+  // Ordering is blocked while the market is closed or an admin disabled this product.
+  const canOrder = isOpen && !isDisabled;
 
   const images = useMemo(() => {
     const raw = product?.product_image;
@@ -202,9 +209,19 @@ export default function ProductDescription() {
   // Adds the product, then bumps it up to the quantity picked in the stepper.
   const handleAdd = async () => {
     if (!requireAuth() || outOfStock || busy) return;
+    if (!canOrder) {
+      toast.info(
+        !isOpen ? closedMessage : "This product is currently unavailable for ordering.",
+      );
+      return;
+    }
     setBusy(true);
     try {
-      await addToCart({ customer_id: userId, product_id: id });
+      const res = await addToCart({ customer_id: userId, product_id: id });
+      if (res.error) {
+        toast.error(res.error?.data?.message || "Could not add to cart.");
+        return;
+      }
       const item = await syncFromServer();
       if (item) {
         for (let i = 1; i < qty; i += 1) {
@@ -238,7 +255,7 @@ export default function ProductDescription() {
 
   const shownQty = cartItem ? cartItem.product_quatity : qty;
   const canDecrease = shownQty > 1 && !busy;
-  const canIncrease = !outOfStock && shownQty < stock && !busy;
+  const canIncrease = !outOfStock && canOrder && shownQty < stock && !busy;
 
   const onMinus = () =>
     cartItem ? changeCartQty(decrement) : setQty((q) => Math.max(1, q - 1));
@@ -408,6 +425,16 @@ export default function ProductDescription() {
                 )}
               </div>
             </div>
+            {!isOpen && (
+              <p role="alert" className="mt-6 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                Market closed. {closedMessage}
+              </p>
+            )}
+            {isOpen && isDisabled && (
+              <p role="alert" className="mt-6 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+                This product is currently unavailable for ordering.
+              </p>
+            )}
             {/* Primary action */}
             {cartItem ? (
               <>
@@ -428,14 +455,18 @@ export default function ProductDescription() {
             ) : (
               <button
                 onClick={handleAdd}
-                disabled={outOfStock || busy}
+                disabled={outOfStock || !canOrder || busy}
                 className={`mt-6 flex h-14 w-full items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-50 ${C.dark}`}
               >
                 {busy
                   ? "Adding..."
-                  : outOfStock
-                    ? "Out of stock"
-                    : "Add to cart"}
+                  : !isOpen
+                    ? "Market closed"
+                    : isDisabled
+                      ? "Currently unavailable"
+                      : outOfStock
+                        ? "Out of stock"
+                        : "Add to cart"}
               </button>
             )}
           </div>
@@ -475,7 +506,11 @@ export default function ProductDescription() {
 
   return (
     <DashboardLayout>
-      <div className="mt-7 w-full font-workSans">{content}</div>
+      <div className="mt-7 w-full font-workSans">
+        {/* Back to wherever the customer came from (store, search, a promotion...) */}
+        <BackButton fallback="/" className="mb-4 -ml-2" />
+        {content}
+      </div>
     </DashboardLayout>
   );
 }

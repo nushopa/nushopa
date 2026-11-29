@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { setupListeners } from "@reduxjs/toolkit/query";
 import userReducer from "./user";
 import { productSlice, relatedProductSlice } from "./productSlice";
 import { userApi } from "../services/api";
@@ -51,6 +52,10 @@ const store = configureStore({
       ],
     }).concat(userApi.middleware, cartApi.middleware, consentApi.middleware),
 });
+
+// Enables refetchOnFocus / refetchOnReconnect for queries that opt in
+// (e.g. the market open/closed status).
+setupListeners(store.dispatch);
 
 export const persistor = persistStore(store);
 export default store;

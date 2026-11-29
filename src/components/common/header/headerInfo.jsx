@@ -8,6 +8,7 @@ import {
   FaTimes,
   FaSignOutAlt,
   FaLongArrowAltRight,
+  FaListUl,
 } from "react-icons/fa";
 import { BiSupport } from "react-icons/bi";
 import { TbShoppingBagCheck } from "react-icons/tb";
@@ -16,6 +17,28 @@ import SearchBar from "../search/SearchBar";
 import { useLogoutUserMutation } from "../../../services/api";
 import { clearUser } from "../../../redux/user";
 import NotificationBell from "../../notification/NotificationBell";
+
+/**
+ * List icon that opens the ingredients page. The tooltip shows on hover and on
+ * keyboard focus; the aria-label covers screen readers and touch.
+ */
+const IngredientsLink = ({ align = "center", className = "" }) => (
+  <Link
+    to="/ingredients"
+    aria-label="Check your ingredients"
+    className={`group relative flex items-center justify-center rounded-full bg-white p-2 text-mainGreen transition-colors hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFEA00] ${className}`}
+  >
+    <FaListUl className="text-xl" />
+    <span
+      role="tooltip"
+      className={`pointer-events-none absolute top-full z-50 mt-2 hidden whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block group-focus-visible:block ${
+        align === "right" ? "right-0" : "left-1/2 -translate-x-1/2"
+      }`}
+    >
+      Check your ingredients
+    </span>
+  </Link>
+);
 
 const HeaderInfo = () => {
   const navigate = useNavigate();
@@ -128,6 +151,8 @@ const HeaderInfo = () => {
                     </>
                   )}
 
+                  {isLoggedIn && <IngredientsLink />}
+
                   <Link
                     to="/"
                     className="relative group p-2 bg-white rounded-full hover:bg-green-700/30 transition-colors"
@@ -143,17 +168,20 @@ const HeaderInfo = () => {
                 </div>
               </div>
 
-              <button
-                className="md:hidden p-2 rounded-md bg-green-700 hover:bg-green-600 transition-colors"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                aria-label="Toggle menu"
-              >
-                {isMenuOpen ? (
-                  <FaTimes className="h-5 w-5" />
-                ) : (
-                  <FaBars className="h-5 w-5" />
-                )}
-              </button>
+              <div className="flex items-center gap-2 md:hidden">
+                {isLoggedIn && <IngredientsLink align="right" />}
+                <button
+                  className="p-2 rounded-md bg-green-700 hover:bg-green-600 transition-colors"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  aria-label="Toggle menu"
+                >
+                  {isMenuOpen ? (
+                    <FaTimes className="h-5 w-5" />
+                  ) : (
+                    <FaBars className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {isMenuOpen && (

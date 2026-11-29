@@ -6,7 +6,8 @@ import ProgressBar from "./component/ProgressBar";
 import { useGetAdvertsQuery } from "../../services/api";
 
 const LandingAds = ({ autoPlayInterval = 4000, className = "" }) => {
-  const { data, isLoading, isError } = useGetAdvertsQuery();
+  // Only normal banners here; promotions open as a popup (PromoPopup).
+  const { data, isLoading, isError } = useGetAdvertsQuery("normal");
 
   // Normalize API data to the shape AdsBanner expects
   const ads = (data ?? []).map((ad) => ({

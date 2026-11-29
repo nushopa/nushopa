@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useLoginUserMutation } from "../../services/api";
 import { addUser } from "../../redux/user";
 import { useDispatch } from "react-redux";
@@ -19,6 +19,7 @@ const UserSignIn = () => {
   const [passwordError, setPasswordError] = useState("");
   const [loginUser, { isLoading }] = useLoginUserMutation();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const handleChange = (e) => {
@@ -55,7 +56,13 @@ const UserSignIn = () => {
       dispatch(addUser(res.user));
 
       toast.success("Logged in successfully");
-      navigate("/dashboard");
+      // Only follow same-site paths, so a crafted state can't redirect away.
+      const from = location.state?.from;
+      const target =
+        typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+          ? from
+          : "/dashboard";
+      navigate(target, { replace: true });
     } catch (err) {
       toast.error(err?.data?.message || "An error occurred. Please try again.");
     }

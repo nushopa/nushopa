@@ -9,6 +9,7 @@ import axiosClient from "../../lib/axiosClient";
 import { Helmet } from "react-helmet-async";
 import AddCommasToNumber from "../../lib/util/addComma";
 import SquadCheckout from "./SquadCheckout";
+import useStoreStatus from "../../lib/hooks/useStoreStatus";
 
 import {
   MIN_ORDER_SUBTOTAL,
@@ -32,6 +33,9 @@ export default function Checkout() {
   const [activeStep, setActiveStep] = useState(1);
   const [loading, setLoading] = useState(true);
   const userId = user?._id;
+  const { isOpen, message: closedMessage } = useStoreStatus();
+  const disabledItems = shop.filter((i) => i.product_id?.is_disabled);
+  const cannotCheckout = !isOpen || disabledItems.length > 0;
 
   useEffect(() => {
     if (!userId) return;
@@ -346,7 +350,23 @@ export default function Checkout() {
               </button>
             </div>
           )}
+          {!isOpen && (
+            <div role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              <strong>Market closed.</strong> {closedMessage}
+            </div>
+          )}
+          {isOpen && disabledItems.length > 0 && (
+            <div role="alert" className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              {disabledItems.map((i) => i.product_id.product_name).join(", ")} can&apos;t
+              be ordered right now. Remove {disabledItems.length === 1 ? "it" : "them"} from
+              your cart to continue.
+              <button type="button" className="ml-1 underline" onClick={() => navigate("/cart")}>
+                Go to cart
+              </button>
+            </div>
+          )}
           {belowMinimum ||
+          cannotCheckout ||
           delivery === null ||
           delivery === undefined ||
           !selectedQuote?.quoteId ||
@@ -358,7 +378,7 @@ export default function Checkout() {
             <Button
               className="py-3.5 bg-mainGreen hover:bg-green-700 text-white font-medium rounded-xl transition disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-mainGreen"
               onClick={() => navigate("/checkout")}
-              disabled={belowMinimum}
+              disabled={belowMinimum || cannotCheckout}
             >
               Checkout
             </Button>

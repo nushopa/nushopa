@@ -24,6 +24,25 @@ export const cartApi = createApi({
       invalidatesTags: ["Cart"],
     }),
 
+    // "Continue" on a suggested ingredient list: puts the whole list in the cart.
+    addIngredientListToCart: builder.mutation({
+      query: (listId) => ({
+        url: `ingredients/${listId}/add-to-cart`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
+    // "Continue" on a list the cooking assistant suggested: [{ product_id, quantity }].
+    addAssistantItemsToCart: builder.mutation({
+      query: (items) => ({
+        url: "ingredients/assistant/add-to-cart",
+        method: "POST",
+        body: { items },
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
     increment: builder.mutation({
       query: (id) => ({
         url: "cart/inc",
@@ -57,6 +76,8 @@ export const cartApi = createApi({
 export const {
   useGetCartsQuery,
   useAddToCartMutation,
+  useAddIngredientListToCartMutation,
+  useAddAssistantItemsToCartMutation,
   useDecrementMutation,
   useIncrementMutation,
   useDeleteSingleCartMutation,

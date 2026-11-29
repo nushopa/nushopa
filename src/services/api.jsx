@@ -2,7 +2,7 @@ import { fetchBaseQuery, createApi } from "@reduxjs/toolkit/query/react";
 
 export const userApi = createApi({
   reducerPath: "userApi",
-  tagTypes: ["User", "Advert"],
+  tagTypes: ["User", "Advert", "Store"],
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_BASE_URL,
     credentials: "include",
@@ -97,8 +97,30 @@ export const userApi = createApi({
       query: (data) => ({ url: "consent", method: "POST", body: data }),
     }),
 
+    // Suggested ingredient lists built by the admin
+    getIngredientLists: builder.query({
+      query: () => "ingredients",
+    }),
+
+    // Chat with the cooking assistant. Send the whole conversation; get back
+    // { reply, proposal } where proposal is a list built from store products.
+    askIngredientAssistant: builder.mutation({
+      query: (messages) => ({
+        url: "ingredients/assistant",
+        method: "POST",
+        body: { messages },
+      }),
+    }),
+
+    // Public: is the market open? (admin can close it)
+    getStoreStatus: builder.query({
+      query: () => "store/status",
+      providesTags: ["Store"],
+    }),
+
+    // type: "normal" (carousel banners) | "promotion" (popup ads)
     getAdverts: builder.query({
-      query: () => "adverts",
+      query: (type) => (type ? `adverts?type=${type}` : "adverts"),
       providesTags: ["Advert"],
     }),
 
@@ -129,6 +151,9 @@ export const {
   useResendRegistrationOTPMutation,
   useLogoutUserMutation,
   useGetAdvertsQuery,
+  useGetStoreStatusQuery,
+  useGetIngredientListsQuery,
+  useAskIngredientAssistantMutation,
   useSaveConsentMutation,
   useLazyGetProfileQuery,
   useGetProfileQuery,

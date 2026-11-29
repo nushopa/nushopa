@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import useStoreStatus from "../../lib/hooks/useStoreStatus";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import AddCommasToNumber from "../../lib/util/addComma";
 import { truncateString } from "../../lib/util/truncateString";
@@ -43,6 +45,9 @@ const FloatingCart = () => {
   const configuredDeliveryFee = useEstimatedDeliveryFee(isOpen ? 1 : 0);
 
   const cartCount = useSelector((state) => state.carte.cartCount);
+  const { isOpen: marketOpen, message: closedMessage } = useStoreStatus();
+  const disabledItems = carts.filter((i) => i.product_id?.is_disabled);
+  const cannotCheckout = !marketOpen || disabledItems.length > 0;
 
   if (!isAuthenticated) return null;
 
@@ -84,7 +89,10 @@ const FloatingCart = () => {
 
   const handleIncrement = async (productId) => {
     try {
-      await increment({ id: productId });
+      const res = await increment({ id: productId });
+      if (res?.error) {
+        toast.error(res.error?.data?.message || "Could not update your cart.");
+      }
     } catch (error) {
       console.error("Error incrementing:", error);
     }
@@ -277,6 +285,16 @@ const FloatingCart = () => {
                   <span className="text-gray-800">Total</span>
                   <span>₦{AddCommasToNumber(total)}</span>
                 </div>
+                {!marketOpen && (
+                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <strong>Market closed.</strong> {closedMessage}
+                  </p>
+                )}
+                {marketOpen && disabledItems.length > 0 && (
+                  <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                    Some items are currently unavailable. Remove them to checkout.
+                  </p>
+                )}
                 {belowMinimum && (
                   <p
                     role="alert"
@@ -305,7 +323,8 @@ const FloatingCart = () => {
                       handleClose();
                       navigate("/checkout");
                     }}
-                    className="py-3.5 bg-mainGreen hover:bg-green-700 text-white font-medium rounded-xl transition"
+                    disabled={cannotCheckout}
+                    className="py-3.5 bg-mainGreen hover:bg-green-700 text-white font-medium rounded-xl transition disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Checkout
                   </button>

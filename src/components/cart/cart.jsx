@@ -2,6 +2,8 @@ import { Helmet } from "react-helmet-async";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import useStoreStatus from "../../lib/hooks/useStoreStatus";
 import {
   ArrowLeftIcon,
   MinusIcon,
@@ -83,6 +85,7 @@ const Cart = () => {
   // via SessionBootstrap), never from localStorage.
   const user = useSelector((state) => state.user.user);
   const userId = user?._id;
+  const { isOpen, message: closedMessage } = useStoreStatus();
 
   useEffect(() => {
     if (!userId) {
@@ -108,7 +111,11 @@ const Cart = () => {
     setUpdatingId(itemId);
     try {
       const response = await mutation({ id: itemId });
-      if (response.data) await reloadCart();
+      if (response.error) {
+        toast.error(response.error?.data?.message || "Could not update your cart.");
+      } else if (response.data) {
+        await reloadCart();
+      }
     } catch (error) {
       // handle error
     } finally {
@@ -134,6 +141,8 @@ const Cart = () => {
   );
   const serviceCharges = calcServiceCharge(subtotal);
   const belowMinimum = !meetsMinimumOrder(subtotal);
+  const disabledItems = carts.filter((i) => i.product_id?.is_disabled);
+  const cannotCheckout = !isOpen || disabledItems.length > 0;
   const deliveryFee = configuredDeliveryFee ?? 0;
   const total = subtotal + deliveryFee + serviceCharges;
 
@@ -243,7 +252,7 @@ const Cart = () => {
                             </span>
                             <button
                               onClick={() => runUpdate(item._id, increment)}
-                              disabled={!!updatingId}
+                              disabled={!!updatingId || !isOpen || !!p.is_disabled}
                               aria-label="Increase quantity"
                               className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
                             >
@@ -305,6 +314,18 @@ const Cart = () => {
                   The final fee is based on your delivery area.
                 </p>
 
+                {!isOpen && (
+                  <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <strong>Market closed.</strong> {closedMessage}
+                  </p>
+                )}
+                {isOpen && disabledItems.length > 0 && (
+                  <p role="alert" className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                    {disabledItems.map((i) => i.product_id.product_name).join(", ")}{" "}
+                    {disabledItems.length === 1 ? "is" : "are"} currently unavailable.
+                    Remove {disabledItems.length === 1 ? "it" : "them"} to continue.
+                  </p>
+                )}
                 {belowMinimum && (
                   <p
                     role="alert"
@@ -318,7 +339,7 @@ const Cart = () => {
 
                 <button
                   onClick={() => navigate("/checkout")}
-                  disabled={belowMinimum}
+                  disabled={belowMinimum || cannotCheckout}
                   className="mt-6 h-12 w-full rounded-lg bg-mainGreen text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Proceed to checkout

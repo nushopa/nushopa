@@ -7,6 +7,8 @@ import FloatingCart from "../components/cart/FloatingCart.jsx";
 import useAuth from "../lib/hooks/useAuth.js";
 import { setCartCount } from "../redux/cart.jsx";
 import { useGetCartsQuery } from "../services/cart.jsx";
+import StoreClosedBanner from "../components/store/StoreClosedBanner.jsx";
+import PromoPopup from "../components/ads/PromoPopup.jsx";
 
 const MainLayout = () => {
   const location = useLocation();
@@ -34,13 +36,18 @@ const MainLayout = () => {
     "/reset-password",
   ];
   const hideHeader = noHeaderRoutes.includes(location.pathname);
+  // Popup adverts only appear on the storefront home (guest landing or the
+  // signed-in store), never over auth, cart or checkout pages.
+  const showPromoPopup = ["/", "/dashboard"].includes(location.pathname);
 
   return (
     <>
       {!hideHeader && <Header />}
+      {!hideHeader && <StoreClosedBanner />}
       <ScrollToTop />
       <FloatingCart />
       <Outlet />
+      {showPromoPopup && <PromoPopup />}
     </>
   );
 };

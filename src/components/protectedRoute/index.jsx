@@ -1,4 +1,4 @@
-import { Outlet, Navigate } from "react-router-dom";
+import { Outlet, Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 const FullScreenLoader = () => (
@@ -9,12 +9,23 @@ const FullScreenLoader = () => (
 
 function ProtectedRoute() {
   const { isLoggedIn, sessionChecked } = useSelector((state) => state.user);
+  const location = useLocation();
 
   if (!sessionChecked) {
     return <FullScreenLoader />;
   }
 
-  return isLoggedIn ? <Outlet /> : <Navigate to="/sign-in" replace />;
+  // Remember the page they wanted (e.g. a product from a popup advert) so
+  // sign-in can bring them back to it.
+  return isLoggedIn ? (
+    <Outlet />
+  ) : (
+    <Navigate
+      to="/sign-in"
+      replace
+      state={{ from: `${location.pathname}${location.search}` }}
+    />
+  );
 }
 
 export default ProtectedRoute;
