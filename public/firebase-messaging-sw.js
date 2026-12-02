@@ -20,7 +20,11 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const { title, body } = payload.notification || {};
+  // FCM automatically displays notification messages while the app is in the
+  // background. Only create a notification here for data-only messages.
+  if (payload.notification) return;
+  const { title, body } = payload.data || {};
+  if (!title && !body) return;
   self.registration.showNotification(title || "Nushopa", {
     body: body || "",
     icon: "/icon.png", // must match the icon referenced in sendPush.js's webpush block

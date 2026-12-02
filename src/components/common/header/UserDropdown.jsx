@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { FaSignOutAlt, FaLongArrowAltRight } from "react-icons/fa";
+import { FaGift, FaSignOutAlt, FaLongArrowAltRight } from "react-icons/fa";
 import { BiSupport } from "react-icons/bi";
 import { TbShoppingBagCheck } from "react-icons/tb";
 import { useLogoutUserMutation } from "../../../services/api";
@@ -105,7 +105,7 @@ const UserDropdown = ({ user, profileImg }) => {
       {/* Dropdown Menu */}
       {isDropdownOpen && (
         <div
-          className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl py-2 z-50 border border-gray-100"
+          className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl py-2 z-50 border border-gray-100"
           role="menu"
           aria-orientation="vertical"
         >
@@ -134,6 +134,24 @@ const UserDropdown = ({ user, profileImg }) => {
 
           {/* Menu Items */}
           <div className="py-1">
+            <Link
+              to="/refer"
+              role="menuitem"
+              onClick={closeDropdown}
+              className="mx-2 mb-1 flex items-center justify-between gap-3 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-3 text-emerald-900 transition-colors hover:bg-emerald-100"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mainGreen text-white">
+                  <FaGift className="text-base" />
+                </span>
+                <span>
+                  <span className="block font-semibold">Refer &amp; Earn</span>
+                  <span className="block text-xs text-emerald-800">Share your link and earn data</span>
+                </span>
+              </div>
+              <FaLongArrowAltRight className="shrink-0" />
+            </Link>
+
             <Link
               to="/my-order"
               role="menuitem"

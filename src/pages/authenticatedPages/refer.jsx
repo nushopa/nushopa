@@ -7,6 +7,7 @@ import {
   useApplyReferralCodeMutation,
   useGetMyReferralsQuery,
   useSetReferralPhoneMutation,
+  useClaimReferralRewardMutation,
 } from "../../services/api";
 
 const STATUS_LABEL = {
@@ -29,6 +30,7 @@ export default function Refer() {
   const { data, isLoading, isError, refetch } = useGetMyReferralsQuery();
   const [applyCode, { isLoading: applying }] = useApplyReferralCodeMutation();
   const [setPhone, { isLoading: savingPhone }] = useSetReferralPhoneMutation();
+  const [claimReward, { isLoading: claiming }] = useClaimReferralRewardMutation();
   const [codeInput, setCodeInput] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
 
@@ -108,6 +110,9 @@ export default function Refer() {
                 <button onClick={() => copy(data.code, "Code copied")} className="rounded-full border border-mainGreen px-4 py-2 text-sm font-medium text-mainGreen">
                   Copy code
                 </button>
+                <button onClick={() => copy(shareLink, "Invite link copied")} className="rounded-full border border-mainGreen px-4 py-2 text-sm font-medium text-mainGreen">
+                  Copy invite link
+                </button>
                 <button onClick={share} className="rounded-full bg-mainGreen px-4 py-2 text-sm font-medium text-white">
                   Share invite
                 </button>
@@ -133,9 +138,30 @@ export default function Refer() {
               </p>
 
               {data.rewards.map((r) => (
-                <p key={r.id} className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900">
-                  🎁 {r.plan} data reward: <strong>{STATUS_LABEL[r.status] || r.status}</strong>
-                </p>
+                <div key={r.id} className="mt-3 rounded-lg bg-green-50 px-3 py-3 text-sm text-green-900">
+                  <p>🎁 {r.plan} data reward: <strong>{STATUS_LABEL[r.status] || r.status}</strong></p>
+                  {r.status === "pending_approval" && !r.claimed_at && (
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        disabled={claiming || !data.phone_on_file}
+                        onClick={async () => {
+                          try {
+                            const result = await claimReward(r.id).unwrap();
+                            toast.success(result?.message || "Reward claimed.");
+                          } catch (err) {
+                            toast.error(err?.data?.message || "Could not claim your reward.");
+                          }
+                        }}
+                        className="rounded-full bg-mainGreen px-4 py-2 font-medium text-white disabled:opacity-50"
+                      >
+                        {claiming ? "Claiming…" : "Claim data reward"}
+                      </button>
+                      {!data.phone_on_file && <p className="mt-2 text-xs">Add your phone number below before claiming.</p>}
+                    </div>
+                  )}
+                  {r.status === "pending_approval" && r.claimed_at && <p className="mt-1 text-xs">Claimed {fmtDate(r.claimed_at)} — waiting for review.</p>}
+                </div>
               ))}
             </section>
 

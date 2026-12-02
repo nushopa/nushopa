@@ -4,8 +4,8 @@ import { useSelector, useDispatch } from "react-redux";
 import Breadcrumb from "../../components/molecule/breadcrumbs/breadcrumbs";
 import ProductItem from "../../components/products/productItem";
 import { setCarte } from "../../redux/cart";
-import { Button, SpeedDial, SpeedDialHandler } from "@material-tailwind/react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { MdOutlineCategory } from "react-icons/md";
+import { FiChevronUp } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router-dom";
 import ProductItemStore from "../../components/products/productItemStore";
 import { Helmet } from "react-helmet-async";
@@ -173,17 +173,20 @@ const Store = () => {
       <Breadcrumb categories={selectedCategories} />
 
       <div className="relative flex md:flex-row flex-col w-full gap-3 mt-7 font-workSans">
-        <div className="fixed bottom-4 right-3 z-[999]">
-          <SpeedDial placement="bottom">
-            <SpeedDialHandler>
-              <Button
-                onClick={openDrawer}
-                className="flex md:hidden p-3 rounded-full z-[9]"
-              >
-                <PlusIcon className="h-5 w-5 transition-transform group-hover:rotate-45" />
-              </Button>
-            </SpeedDialHandler>
-          </SpeedDial>
+        <div className="fixed bottom-4 left-4 z-[45] md:hidden">
+          <button
+            type="button"
+            onClick={openDrawer}
+            aria-label="Browse product categories"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls="mobile-category-drawer"
+            className="flex min-h-12 items-center gap-2.5 rounded-full border border-emerald-700/10 bg-white px-4 text-sm font-semibold text-mainGreen shadow-lg shadow-gray-900/15 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-mainGreen focus-visible:ring-offset-2 active:scale-[0.98]"
+          >
+            <MdOutlineCategory className="h-5 w-5" aria-hidden="true" />
+            <span>Categories</span>
+            <FiChevronUp className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
         </div>
 
         <CategoryDrawer
@@ -211,7 +214,7 @@ const Store = () => {
         )}
 
         {!loading && (
-          <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid w-full grid-cols-1 gap-4 pb-24 md:grid-cols-2 md:pb-0 lg:grid-cols-3">
             {filteredProducts.map((data, index) => (
               <div key={data._id ?? index}>
                 <div className="mb-6 z-[0] block md:hidden w-full">

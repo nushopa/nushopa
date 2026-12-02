@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
@@ -32,6 +32,11 @@ const FloatingCart = () => {
   const [removingId, setRemovingId] = useState(null);
 
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isStorefront = pathname === "/" || pathname === "/dashboard";
+  const position = isStorefront
+    ? "bottom-24 left-4 md:bottom-32 md:right-6 md:left-auto"
+    : "bottom-20 left-4 md:bottom-32 md:right-6 md:left-auto";
 
   const { data, isFetching } = useGetCartsQuery(userId, {
     skip: !isAuthenticated || !userId,
@@ -115,6 +120,7 @@ const FloatingCart = () => {
         onClick={() => setIsOpen(true)}
         badgeCount={cartCount}
         icon={<BsFillBasketFill className="h-8 w-8" />}
+        position={position}
         ariaLabel="Open cart"
       />
 

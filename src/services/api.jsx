@@ -108,6 +108,10 @@ export const userApi = createApi({
       query: (phone_number) => ({ url: "referral/phone", method: "PUT", body: { phone_number } }),
       invalidatesTags: ["Referral"],
     }),
+    claimReferralReward: builder.mutation({
+      query: (id) => ({ url: `referral/rewards/${id}/claim`, method: "POST" }),
+      invalidatesTags: ["Referral"],
+    }),
 
     saveConsent: builder.mutation({
       query: (data) => ({ url: "consent", method: "POST", body: data }),
@@ -154,6 +158,7 @@ export const {
   useGetMyReferralsQuery,
   useApplyReferralCodeMutation,
   useSetReferralPhoneMutation,
+  useClaimReferralRewardMutation,
   useLoginUserMutation,
   useCreateUserMutation,
   useCheckoutMutation,

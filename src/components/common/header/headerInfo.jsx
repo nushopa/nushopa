@@ -215,6 +215,23 @@ const HeaderInfo = () => {
                       </div>
 
                       <Link
+                        to="/refer"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="mx-3 my-2 flex items-center justify-between rounded-xl border border-white/20 bg-white px-4 py-3 text-mainGreen shadow-sm transition-colors hover:bg-emerald-50"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-mainGreen">
+                            <FaGift className="text-lg" />
+                          </span>
+                          <span>
+                            <span className="block font-semibold">Refer &amp; Earn</span>
+                            <span className="block text-xs text-gray-600">Share your link · earn data</span>
+                          </span>
+                        </div>
+                        <FaLongArrowAltRight className="text-mainGreen" />
+                      </Link>
+
+                      <Link
                         to="/my-order"
                         onClick={() => setIsMenuOpen(false)}
                         className="flex items-center justify-between px-5 py-3 text-white hover:bg-green-700/40 transition-colors"
@@ -238,22 +255,7 @@ const HeaderInfo = () => {
                         <FaLongArrowAltRight className="text-green-300" />
                       </Link>
 
-                      <NotificationBell
-                        variant="menu-item"
-                        onNavigate={() => setIsMenuOpen(false)}
-                      />
-
-                      <Link
-                        to="/refer"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center justify-between px-5 py-3 text-white hover:bg-green-700/40 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <FaGift className="text-xl" />
-                          <span className="font-medium">Refer &amp; Earn</span>
-                        </div>
-                        <FaLongArrowAltRight className="text-green-300" />
-                      </Link>
+                      <NotificationBell variant="menu-item" onNavigate={() => setIsMenuOpen(false)} />
 
                       <Link
                         to="/contact"
