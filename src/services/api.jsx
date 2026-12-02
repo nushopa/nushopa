@@ -2,7 +2,7 @@ import { fetchBaseQuery, createApi } from "@reduxjs/toolkit/query/react";
 
 export const userApi = createApi({
   reducerPath: "userApi",
-  tagTypes: ["User", "Advert", "Store"],
+  tagTypes: ["User", "Advert", "Store", "Referral"],
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_BASE_URL,
     credentials: "include",
@@ -93,6 +93,22 @@ export const userApi = createApi({
       query: (data) => ({ url: "resend-otp", method: "POST", body: data }),
     }),
 
+    // Referral programme: my code, progress and rewards
+    getMyReferrals: builder.query({
+      query: () => "referral/me",
+      providesTags: ["Referral"],
+    }),
+    // Enter someone else's code (only before the first order)
+    applyReferralCode: builder.mutation({
+      query: (code) => ({ url: "referral/apply", method: "POST", body: { code } }),
+      invalidatesTags: ["Referral"],
+    }),
+    // Where the data reward is sent
+    setReferralPhone: builder.mutation({
+      query: (phone_number) => ({ url: "referral/phone", method: "PUT", body: { phone_number } }),
+      invalidatesTags: ["Referral"],
+    }),
+
     saveConsent: builder.mutation({
       query: (data) => ({ url: "consent", method: "POST", body: data }),
     }),
@@ -132,6 +148,9 @@ export const userApi = createApi({
 });
 
 export const {
+  useGetMyReferralsQuery,
+  useApplyReferralCodeMutation,
+  useSetReferralPhoneMutation,
   useLoginUserMutation,
   useCreateUserMutation,
   useCheckoutMutation,

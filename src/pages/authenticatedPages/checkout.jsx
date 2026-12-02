@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import axiosClient from "../../lib/axiosClient";
 import { Helmet } from "react-helmet-async";
 import AddCommasToNumber from "../../lib/util/addComma";
+import { unitPrice, optionLabel } from "../../lib/util/cartItem";
 import SquadCheckout from "./SquadCheckout";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
 
@@ -53,7 +54,8 @@ export default function Checkout() {
 
         const cartResponse = await axiosClient.get(`cart/get/${userId}`);
         if (cartResponse.data) {
-          setShop(cartResponse.data.cart);
+          // Rows whose product was deleted would crash the maths below.
+          setShop((cartResponse.data.cart ?? []).filter((i) => i.product_id));
         }
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -65,11 +67,12 @@ export default function Checkout() {
     fetchData();
   }, [userId]);
 
-  const subtotal = shop?.reduce(
-    (total, item) =>
-      total + item.product_id.product_price * item.product_quatity,
+  // Uses the chosen option's price (falls back to the product price).
+  const subtotal = shop.reduce(
+    (total, item) => total + unitPrice(item) * item.product_quatity,
     0,
   );
+  const totalQuantity = shop.reduce((n, i) => n + i.product_quatity, 0);
 
   const delivery = deliveryOptions?.[deliveryMode]?.deliveryFee ?? 0;
   const serviceCharge = calcServiceCharge(subtotal);
@@ -288,9 +291,41 @@ export default function Checkout() {
               Order Summary
             </div>
             <div className="pr-2 text-black text-xl font-medium font-workSans tracking-tight">
-              {shop?.length > 0 ? <span>({shop?.length})</span> : null} items
+              {totalQuantity > 0 ? <span>({totalQuantity})</span> : null}{" "}
+              {totalQuantity === 1 ? "item" : "items"}
             </div>
           </div>
+
+          {/* What is being bought: product, chosen option, line total */}
+          {shop.length > 0 && (
+            <ul className="mt-4 divide-y divide-gray-200">
+              {shop.map((item) => {
+                const label = optionLabel(item);
+                return (
+                  <li
+                    key={item._id}
+                    className="flex items-center justify-between gap-3 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium capitalize text-black">
+                        {item.product_id.product_name}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {label ? `${label} · ` : ""}
+                        &#8358;{AddCommasToNumber(unitPrice(item))} ×{" "}
+                        {item.product_quatity}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-medium text-black">
+                      &#8358;
+                      {AddCommasToNumber(unitPrice(item) * item.product_quatity)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
           <div className="mt-5 flex border-b border-[#7E7E7E] pt-3 pb-1 justify-between items-center">
             <div className="text-[#7E7E7E] text-[20px] font-medium font-workSans">
               SubTotal:
@@ -351,16 +386,27 @@ export default function Checkout() {
             </div>
           )}
           {!isOpen && (
-            <div role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+            >
               <strong>Market closed.</strong> {closedMessage}
             </div>
           )}
           {isOpen && disabledItems.length > 0 && (
-            <div role="alert" className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              {disabledItems.map((i) => i.product_id.product_name).join(", ")} can&apos;t
-              be ordered right now. Remove {disabledItems.length === 1 ? "it" : "them"} from
-              your cart to continue.
-              <button type="button" className="ml-1 underline" onClick={() => navigate("/cart")}>
+            <div
+              role="alert"
+              className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800"
+            >
+              {disabledItems.map((i) => i.product_id.product_name).join(", ")}{" "}
+              can&apos;t be ordered right now. Remove{" "}
+              {disabledItems.length === 1 ? "it" : "them"} from your cart to
+              continue.
+              <button
+                type="button"
+                className="ml-1 underline"
+                onClick={() => navigate("/cart")}
+              >
                 Go to cart
               </button>
             </div>
@@ -376,7 +422,7 @@ export default function Checkout() {
           quoteLoading ||
           isNaN(total) ? (
             <Button
-              className="py-3.5 bg-mainGreen hover:bg-green-700 text-white font-medium rounded-xl transition disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-mainGreen"
+              className="mt-4 py-3.5 bg-mainGreen hover:bg-green-700 text-white font-medium rounded-xl transition disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-mainGreen"
               onClick={() => navigate("/checkout")}
               disabled={belowMinimum || cannotCheckout}
             >

@@ -12,7 +12,7 @@ const CUSTOMER_ROLE = 2001;
 
 const UserSignIn = () => {
   const [formData, setFormData] = useState({
-    email: "",
+    identifier: "", // email address OR phone number
     password: "",
   });
 
@@ -43,7 +43,7 @@ const UserSignIn = () => {
     if (passwordError || isLoading) return;
 
     const postDataInfo = {
-      email: formData.email,
+      identifier: formData.identifier.trim(),
       password: formData.password,
       role: CUSTOMER_ROLE,
     };
@@ -79,12 +79,13 @@ const UserSignIn = () => {
       <form className="bg-white rounded-lg " onSubmit={handleSubmit}>
         <div className="space-y-5 pt-2">
           <InputField
-            label="Email Address"
-            name="email"
-            type="email"
-            value={formData.email}
+            label="Email or Phone Number"
+            name="identifier"
+            type="text"
+            autoComplete="username"
+            value={formData.identifier}
             onChange={handleChange}
-            placeholder="Enter your email"
+            placeholder="Enter your email or phone number"
             required
             className="w-full"
           />

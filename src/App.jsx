@@ -28,6 +28,7 @@ import OrderDetails from "./pages/authenticatedPages/orderDetails.jsx";
 import ProductDescription from "./pages/authenticatedPages/productDescription.jsx";
 import AuthCallback from "./pages/auth/AuthCallback.jsx";
 import Ingredients from "./pages/authenticatedPages/ingredients.jsx";
+import Refer from "./pages/authenticatedPages/refer.jsx";
 import OrderStatus from "./pages/authenticatedPages/orderStatus";
 import useAuth from "./lib/hooks/useAuth.js";
 import { TawkProvider } from "./components/chat/ChatWidget.jsx";
@@ -69,6 +70,7 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<GuestLanding />} />
                 <Route path="/ingredients" element={<Ingredients />} />
+                <Route path="/refer" element={<Refer />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/my-order" element={<MyOrder />} />

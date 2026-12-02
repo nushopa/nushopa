@@ -9,6 +9,7 @@ import {
   FaSignOutAlt,
   FaLongArrowAltRight,
   FaListUl,
+  FaGift,
 } from "react-icons/fa";
 import { BiSupport } from "react-icons/bi";
 import { TbShoppingBagCheck } from "react-icons/tb";
@@ -239,6 +240,18 @@ const HeaderInfo = () => {
                         variant="menu-item"
                         onNavigate={() => setIsMenuOpen(false)}
                       />
+
+                      <Link
+                        to="/refer"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex items-center justify-between px-5 py-3 text-white hover:bg-green-700/40 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <FaGift className="text-xl" />
+                          <span className="font-medium">Refer &amp; Earn</span>
+                        </div>
+                        <FaLongArrowAltRight className="text-green-300" />
+                      </Link>
 
                       <Link
                         to="/contact"

@@ -15,6 +15,7 @@ import {
 import DefaultLayout from "../../layouts/defaultLayout";
 import axiosClient from "../../lib/axiosClient";
 import AddCommasToNumber from "../../lib/util/addComma";
+import { unitPrice, optionLabel, lineKey } from "../../lib/util/cartItem";
 import {
   useIncrementMutation,
   useDecrementMutation,
@@ -112,7 +113,9 @@ const Cart = () => {
     try {
       const response = await mutation({ id: itemId });
       if (response.error) {
-        toast.error(response.error?.data?.message || "Could not update your cart.");
+        toast.error(
+          response.error?.data?.message || "Could not update your cart.",
+        );
       } else if (response.data) {
         await reloadCart();
       }
@@ -123,20 +126,21 @@ const Cart = () => {
     }
   };
 
+  // One line per product + option (2kg and 10kg are separate lines).
   const items = useMemo(() => {
     const seen = new Set();
     return carts.filter((item) => {
-      const pid = item.product_id?._id;
-      if (!pid || seen.has(pid)) return false;
-      seen.add(pid);
+      if (!item.product_id?._id) return false;
+      const key = lineKey(item);
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
     });
   }, [carts]);
 
-  // Order summary maths — identical to FloatingCart
+  // Order summary maths: uses the chosen option's price
   const subtotal = carts.reduce(
-    (t, item) =>
-      t + (item.product_id.product_price * item.product_quatity || 0),
+    (t, item) => t + (unitPrice(item) * item.product_quatity || 0),
     0,
   );
   const serviceCharges = calcServiceCharge(subtotal);
@@ -185,7 +189,6 @@ const Cart = () => {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
               {/* ---------- Items ---------- */}
               <section className="min-w-0 flex-1 overflow-hidden rounded-xl border border-gray-200 bg-white">
-                {/* Column labels (desktop) */}
                 <div className="hidden grid-cols-[1fr_140px_110px_40px] gap-4 border-b border-gray-200 bg-gray-50 px-5 py-3 text-xs font-medium text-gray-500 md:grid">
                   <span>Product</span>
                   <span className="text-center">Quantity</span>
@@ -197,7 +200,9 @@ const Cart = () => {
                   {items.map((item) => {
                     const p = item.product_id;
                     const isUpdating = updatingId === item._id;
-                    const lineTotal = p.product_price * item.product_quatity;
+                    const price = unitPrice(item);
+                    const label = optionLabel(item);
+                    const lineTotal = price * item.product_quatity;
 
                     return (
                       <li
@@ -206,8 +211,6 @@ const Cart = () => {
                           isUpdating ? "opacity-60" : ""
                         }`}
                       >
-                        {/* Product: image + name (image and text are grid
-                            children on mobile, one flex row on desktop) */}
                         <div className="contents md:flex md:items-center md:gap-4">
                           <Link
                             to={`/product/${p._id}`}
@@ -228,13 +231,17 @@ const Cart = () => {
                             >
                               {truncateWords(p.product_name, 10)}
                             </Link>
+                            {label && (
+                              <span className="mt-1 inline-block rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800">
+                                {label}
+                              </span>
+                            )}
                             <p className="mt-1 text-sm text-gray-500">
-                              {naira(p.product_price)} each
+                              {naira(price)} each
                             </p>
                           </div>
                         </div>
 
-                        {/* Quantity, line total, remove */}
                         <div className="col-span-2 flex items-center justify-between md:contents">
                           <div className="flex items-center justify-self-center rounded-full border border-gray-300">
                             <button
@@ -252,7 +259,9 @@ const Cart = () => {
                             </span>
                             <button
                               onClick={() => runUpdate(item._id, increment)}
-                              disabled={!!updatingId || !isOpen || !!p.is_disabled}
+                              disabled={
+                                !!updatingId || !isOpen || !!p.is_disabled
+                              }
                               aria-label="Increase quantity"
                               className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
                             >
@@ -315,15 +324,24 @@ const Cart = () => {
                 </p>
 
                 {!isOpen && (
-                  <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+                  >
                     <strong>Market closed.</strong> {closedMessage}
                   </p>
                 )}
                 {isOpen && disabledItems.length > 0 && (
-                  <p role="alert" className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    {disabledItems.map((i) => i.product_id.product_name).join(", ")}{" "}
-                    {disabledItems.length === 1 ? "is" : "are"} currently unavailable.
-                    Remove {disabledItems.length === 1 ? "it" : "them"} to continue.
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                  >
+                    {disabledItems
+                      .map((i) => i.product_id.product_name)
+                      .join(", ")}{" "}
+                    {disabledItems.length === 1 ? "is" : "are"} currently
+                    unavailable. Remove{" "}
+                    {disabledItems.length === 1 ? "it" : "them"} to continue.
                   </p>
                 )}
                 {belowMinimum && (

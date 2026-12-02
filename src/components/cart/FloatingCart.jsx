@@ -5,8 +5,7 @@ import { toast } from "react-toastify";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import AddCommasToNumber from "../../lib/util/addComma";
-import { truncateString } from "../../lib/util/truncateString";
-import DisplayContent from "../molecule/displayContent";
+import { unitPrice, optionLabel, lineKey } from "../../lib/util/cartItem";
 import {
   useGetCartsQuery,
   useIncrementMutation,
@@ -51,23 +50,27 @@ const FloatingCart = () => {
 
   if (!isAuthenticated) return null;
 
-  const getUniqueProducts = (cartItems) => {
+  // One line per product + option.
+  const getUniqueLines = (cartItems) => {
     const unique = [];
     const seen = new Set();
     cartItems.forEach((item) => {
-      if (!seen.has(item.product_id._id)) {
-        seen.add(item.product_id._id);
+      if (!item.product_id?._id) return;
+      const key = lineKey(item);
+      if (!seen.has(key)) {
+        seen.add(key);
         unique.push(item);
       }
     });
     return unique;
   };
 
-  const uniqueItems = getUniqueProducts(carts);
+  const uniqueItems = getUniqueLines(carts);
 
-  const subtotal = carts.reduce((total, item) => {
-    return total + (item.product_id.product_price * item.product_quatity || 0);
-  }, 0);
+  const subtotal = carts.reduce(
+    (total, item) => total + (unitPrice(item) * item.product_quatity || 0),
+    0,
+  );
   const serviceCharges = calcServiceCharge(subtotal);
   const belowMinimum = !meetsMinimumOrder(subtotal);
   const deliveryFee = configuredDeliveryFee ?? 0;
@@ -79,7 +82,7 @@ const FloatingCart = () => {
     setRemovingId(cartItemId);
     try {
       await deleteCart({ id: cartItemId });
-      // No manual refetch needed — invalidatesTags handles it.
+      // No manual refetch needed: invalidatesTags handles it.
     } catch (error) {
       console.error("Error removing item:", error);
     } finally {
@@ -168,97 +171,95 @@ const FloatingCart = () => {
                   </button>
                 </div>
               ) : (
-                uniqueItems.map((item) => (
-                  <div
-                    key={item._id}
-                    className="flex gap-4 border-b border-gray-200 pb-6 last:border-b-0 last:pb-0"
-                  >
-                    <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
-                      <img
-                        src={item.product_id.product_image}
-                        alt={item.product_id.product_name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-mainGreen capitalize leading-tight">
-                          {item.product_id.product_name}
-                        </h3>
-                        <button
-                          onClick={() => handleRemoveItem(item._id)}
-                          disabled={removingId === item._id}
-                          className="flex-shrink-0 p-1 rounded-full hover:bg-red-50 transition-colors disabled:opacity-40"
-                          title="Remove item"
-                        >
-                          {removingId === item._id ? (
-                            <svg
-                              className="animate-spin h-4 w-4 text-red-400"
-                              xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                            >
-                              <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                              />
-                              <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8v8z"
-                              />
-                            </svg>
-                          ) : (
-                            <DeleteIcon />
-                          )}
-                        </button>
-                      </div>
-                      <p className="text-gray-600 mt-1 text-sm">
-                        ₦{AddCommasToNumber(item.product_id.product_price)}
-                      </p>
-                      <div className="mt-2 text-xs text-gray-500 line-clamp-2">
-                        <DisplayContent
-                          htmlContent={truncateString(
-                            item.product_id.product_des,
-                            70,
-                          )}
+                uniqueItems.map((item) => {
+                  const price = unitPrice(item);
+                  const label = optionLabel(item);
+
+                  return (
+                    <div
+                      key={item._id}
+                      className="flex gap-4 border-b border-gray-200 pb-6 last:border-b-0 last:pb-0"
+                    >
+                      <div className="w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+                        <img
+                          src={item.product_id.product_image}
+                          alt={item.product_id.product_name}
+                          className="w-full h-full object-cover"
                         />
                       </div>
-                      <div className="mt-4 flex justify-between items-center">
-                        <div className="flex justify-between w-full mt-3 md:mt-0 md:w-1/2">
-                          <div className="flex">
-                            <button
-                              onClick={() => handleDecrement(item._id)}
-                              className="px-2 py-1 text-white rounded-lg bg-mainGreen"
-                            >
-                              -
-                            </button>
-                            <span className="px-3 py-1 text-neutral-500 font-medium">
-                              {item.product_quatity}
-                            </span>
-                            <button
-                              onClick={() => handleIncrement(item._id)}
-                              className="px-2 py-1 text-white rounded-lg bg-mainGreen"
-                            >
-                              +
-                            </button>
-                          </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-semibold text-mainGreen capitalize leading-tight">
+                            {item.product_id.product_name}
+                          </h3>
+                          <button
+                            onClick={() => handleRemoveItem(item._id)}
+                            disabled={removingId === item._id}
+                            className="flex-shrink-0 p-1 rounded-full hover:bg-red-50 transition-colors disabled:opacity-40"
+                            title="Remove item"
+                          >
+                            {removingId === item._id ? (
+                              <svg
+                                className="animate-spin h-4 w-4 text-red-400"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                              >
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                />
+                                <path
+                                  className="opacity-75"
+                                  fill="currentColor"
+                                  d="M4 12a8 8 0 018-8v8z"
+                                />
+                              </svg>
+                            ) : (
+                              <DeleteIcon />
+                            )}
+                          </button>
                         </div>
-                        <span className="font-semibold">
-                          ₦
-                          {AddCommasToNumber(
-                            item.product_id.product_price *
-                              item.product_quatity,
-                          )}
-                        </span>
+                        <p className="text-gray-600 mt-1 text-sm">
+                          ₦{AddCommasToNumber(price)}
+                        </p>
+                        {label && (
+                          <span className="mt-1 inline-block rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800">
+                            {label}
+                          </span>
+                        )}
+                        <div className="mt-4 flex justify-between items-center">
+                          <div className="flex justify-between w-full mt-3 md:mt-0 md:w-1/2">
+                            <div className="flex">
+                              <button
+                                onClick={() => handleDecrement(item._id)}
+                                className="px-2 py-1 text-white rounded-lg bg-mainGreen"
+                              >
+                                -
+                              </button>
+                              <span className="px-3 py-1 text-neutral-500 font-medium">
+                                {item.product_quatity}
+                              </span>
+                              <button
+                                onClick={() => handleIncrement(item._id)}
+                                className="px-2 py-1 text-white rounded-lg bg-mainGreen"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                          <span className="font-semibold">
+                            ₦{AddCommasToNumber(price * item.product_quatity)}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 
@@ -286,13 +287,20 @@ const FloatingCart = () => {
                   <span>₦{AddCommasToNumber(total)}</span>
                 </div>
                 {!marketOpen && (
-                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+                  >
                     <strong>Market closed.</strong> {closedMessage}
                   </p>
                 )}
                 {marketOpen && disabledItems.length > 0 && (
-                  <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    Some items are currently unavailable. Remove them to checkout.
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800"
+                  >
+                    Some items are currently unavailable. Remove them to
+                    checkout.
                   </p>
                 )}
                 {belowMinimum && (

@@ -86,9 +86,11 @@ const Store = () => {
     fetchCategories();
   }, []);
 
+  // Runs on mount and whenever the page or category changes
+  // (fetchDataAndSetState depends on both).
   useEffect(() => {
     fetchDataAndSetState();
-  }, [fetchDataAndSetState, currentPage]);
+  }, [fetchDataAndSetState]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -130,24 +132,28 @@ const Store = () => {
 
   const normalizedSearch = searchField.toLowerCase().trim();
 
+  // Brand and sub-category are optional, so every field is null-safe.
+  const has = (value) =>
+    String(value ?? "")
+      .toLowerCase()
+      .includes(normalizedSearch);
+
   const filteredProducts = generalProduct.filter((product) => {
     if (!normalizedSearch) return true;
 
-    const priceMatch = String(product.product_price).includes(normalizedSearch);
-
     return (
-      product.product_name.toLowerCase().includes(normalizedSearch) ||
-      product.product_cat.toLowerCase().includes(normalizedSearch) ||
-      product.product_brand_name.toLowerCase().includes(normalizedSearch) ||
-      product.product_sub_cat.toLowerCase().includes(normalizedSearch) ||
-      priceMatch
+      has(product.product_name) ||
+      has(product.product_cat) ||
+      has(product.product_brand_name) ||
+      has(product.product_sub_cat) ||
+      String(product.product_price).includes(normalizedSearch)
     );
   });
 
   const handlePageChange = (newPage) => {
     if (newPage !== currentPage) {
+      // Changing currentPage re-runs the fetch effect above.
       setCurrentPage(newPage);
-      fetchDataAndSetState(newPage);
       scrollToTop();
     }
   };
@@ -200,15 +206,18 @@ const Store = () => {
           <div>No matching products found.</div>
         )}
 
+        {!loading && error && (
+          <div>Could not load products. Please try again.</div>
+        )}
+
         {!loading && (
           <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredProducts.map((data, index) => (
-              <div key={index}>
+              <div key={data._id ?? index}>
                 <div className="mb-6 z-[0] block md:hidden w-full">
                   <ProductItemStore
                     {...data}
                     productNameMaxLength={19}
-                    productDesMaxLength={56}
                     carter={carter}
                   />
                 </div>
@@ -216,7 +225,6 @@ const Store = () => {
                   <ProductItem
                     {...data}
                     productNameMaxLength={19}
-                    productDesMaxLength={36}
                     carter={carter}
                   />
                 </div>

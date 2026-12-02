@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCreateUserMutation } from "../../services/api";
 import { toast } from "react-toastify";
 
@@ -9,6 +9,8 @@ import { InputField } from "./component/InputField";
 const CUSTOMER_ROLE = 2001;
 
 const UserSignUp = () => {
+  // A shared link looks like /sign-up?ref=NSHABC234 and pre-fills the code.
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -16,6 +18,7 @@ const UserSignUp = () => {
     phoneNumber: "",
     password: "",
     confirmPassword: "",
+    referralCode: (searchParams.get("ref") || "").trim().toUpperCase(),
   });
 
   const [passwordError, setPasswordError] = useState("");
@@ -53,6 +56,7 @@ const UserSignUp = () => {
       password: formData.confirmPassword,
       phone_number: formData.phoneNumber,
       role: CUSTOMER_ROLE,
+      ...(formData.referralCode && { referral_code: formData.referralCode }),
     };
 
     createUser(postDataInfo)
@@ -121,8 +125,17 @@ const UserSignUp = () => {
             type="tel"
             value={formData.phoneNumber}
             onChange={handleChange}
-            placeholder="Enter your Phone Number"
+            placeholder="e.g. 08031234567"
             required
+          />
+        </div>
+        <div className="py-2">
+          <InputField
+            label="Referral Code (optional)"
+            name="referralCode"
+            value={formData.referralCode}
+            onChange={handleChange}
+            placeholder="Have a code from a friend?"
           />
         </div>
 
