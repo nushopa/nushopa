@@ -117,6 +117,9 @@ export const userApi = createApi({
     getIngredientLists: builder.query({
       query: () => "ingredients",
     }),
+    getIngredientList: builder.query({
+      query: (id) => `ingredients/${id}`,
+    }),
 
     // Chat with the cooking assistant. Send the whole conversation; get back
     // { reply, proposal } where proposal is a list built from store products.
@@ -172,6 +175,7 @@ export const {
   useGetAdvertsQuery,
   useGetStoreStatusQuery,
   useGetIngredientListsQuery,
+  useGetIngredientListQuery,
   useAskIngredientAssistantMutation,
   useSaveConsentMutation,
   useLazyGetProfileQuery,

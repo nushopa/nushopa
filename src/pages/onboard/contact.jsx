@@ -3,8 +3,8 @@ import GeneralInquiries from "../../components/molecule/generalInquires/generalI
 import OnboardLayout from "../../layouts/onboardLayout";
 import { useAddContactMutation } from "../../services/api";
 import { toast } from "react-toastify";
-import { Helmet } from "react-helmet-async";
 import { FooterWithSitemap } from "../../components/common/footer/footer";
+import Seo from "../../components/seo/Seo";
 
 const Contact = () => {
   const [addContact] = useAddContactMutation();
@@ -36,14 +36,11 @@ const Contact = () => {
   return (
     <>
       <OnboardLayout>
-        <Helmet>
-          <title>Nushopa | Contact</title>
-          <meta
-            name="description"
-            content="Got questions or feedback? Contact Nushopa today! Whether you need assistance with your order, have inquiries about our farm-fresh produce, or want to provide feedback, our team is here to help. Reach out to us and let's connect as we strive for farm-to-table excellence together!"
-          />
-        </Helmet>
-
+<Seo
+  title="Contact Us"
+  path="/contact"
+  description="Got questions or feedback? Contact Nushopa today! Whether you need assistance with your order, have inquiries about our farm-fresh produce, or want to provide feedback, our team is here to help. Reach out to us and let's connect as we strive for farm-to-table excellence together!"
+/>
         <div className="w-[95%] md:w-[80%] mx-auto flex flex-col bg-white rounded-lg justify-center">
           <div className="w-full lg:flex px-1 md:px-4  my-8 bg-white rounded-lg">
             <GeneralInquiries />

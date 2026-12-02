@@ -1,3 +1,17 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Disallow: /cart
+Disallow: /checkout
+Disallow: /my-order
+Disallow: /order/
+Disallow: /order-status/
+Disallow: /dashboard
+Disallow: /refer
+Disallow: /auth/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /verify-otp
+Disallow: /forgotten-password
+Disallow: /reset-password
+
+Sitemap: https://nushopa.com/sitemap.xml

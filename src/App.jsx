@@ -32,6 +32,8 @@ import Refer from "./pages/authenticatedPages/refer.jsx";
 import OrderStatus from "./pages/authenticatedPages/orderStatus";
 import useAuth from "./lib/hooks/useAuth.js";
 import { TawkProvider } from "./components/chat/ChatWidget.jsx";
+import Stories from "./pages/stories/Stories.jsx";
+import StoryDetail from "./pages/stories/StoryDetail.jsx";
 
 function App() {
   const { user } = useAuth();
@@ -48,6 +50,8 @@ function App() {
               <Route path="/help" element={<Helps />} />
               <Route path="/merchant" element={<Logistics />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/stories" element={<Stories />} />
+              <Route path="/stories/:slug" element={<StoryDetail />} />
               <Route
                 path="/terms-and-conditions"
                 element={<TermsAndConditions />}

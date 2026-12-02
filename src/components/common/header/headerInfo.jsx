@@ -19,10 +19,6 @@ import { useLogoutUserMutation } from "../../../services/api";
 import { clearUser } from "../../../redux/user";
 import NotificationBell from "../../notification/NotificationBell";
 
-/**
- * List icon that opens the ingredients page. The tooltip shows on hover and on
- * keyboard focus; the aria-label covers screen readers and touch.
- */
 const IngredientsLink = ({ align = "center", className = "" }) => (
   <Link
     to="/ingredients"
@@ -126,6 +122,12 @@ const HeaderInfo = () => {
                       className="hover:text-green-200 transition-colors"
                     >
                       Merchant
+                    </Link>
+                     <Link
+                      to="/stories"
+                      className="hover:text-green-200 transition-colors"
+                    >
+                      Stories
                     </Link>
                     <Link
                       to="/contact"
