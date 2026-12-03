@@ -138,18 +138,16 @@ const UserDropdown = ({ user, profileImg }) => {
               to="/refer"
               role="menuitem"
               onClick={closeDropdown}
-              className="mx-2 mb-1 flex items-center justify-between gap-3 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-3 text-emerald-900 transition-colors hover:bg-emerald-100"
+              className="mx-2 mb-1 flex items-center gap-3 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2.5 transition-colors hover:bg-emerald-100"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mainGreen text-white">
-                  <FaGift className="text-base" />
-                </span>
-                <span>
-                  <span className="block font-semibold">Refer &amp; Earn</span>
-                  <span className="block text-xs text-emerald-800">Share your link and earn data</span>
-                </span>
-              </div>
-              <FaLongArrowAltRight className="shrink-0" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mainGreen text-white">
+                <FaGift className="text-base" />
+              </span>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block text-sm font-semibold leading-5 text-gray-900">Refer &amp; Earn</span>
+                <span className="block text-xs leading-4 text-gray-600">Share your link and earn data</span>
+              </span>
+              <FaLongArrowAltRight className="shrink-0 text-gray-500" aria-hidden="true" />
             </Link>
 
             <Link

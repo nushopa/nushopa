@@ -224,7 +224,7 @@ const HeaderInfo = () => {
                             <FaGift className="text-lg" />
                           </span>
                           <span>
-                            <span className="block font-semibold">Refer &amp; Earn</span>
+                            <span className="block font-semibold text-mainGreen">Refer &amp; Earn</span>
                             <span className="block text-xs text-gray-600">Share your link · earn data</span>
                           </span>
                         </div>
