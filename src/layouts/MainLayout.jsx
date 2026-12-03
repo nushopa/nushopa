@@ -21,8 +21,10 @@ const MainLayout = () => {
   });
 
   useEffect(() => {
-    if (!data?.cart) return;
-    const uniqueIds = new Set(data.cart.map((i) => i.product_id._id));
+    if (!Array.isArray(data?.cart)) return;
+    const uniqueIds = new Set(
+      data.cart.map((item) => item?.product_id?._id).filter(Boolean),
+    );
     dispatch(setCartCount(uniqueIds.size));
   }, [data, dispatch]);
 

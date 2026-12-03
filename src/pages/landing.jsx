@@ -40,9 +40,9 @@ const Landing = () => {
     const fetchData = async () => {
       try {
         const response = await axios.get(`${baseUrl}category/get`);
-        const fetchedCategories = response.data.agriculturalCategories.map(
-          (category) => category.category,
-        );
+        const fetchedCategories = (response.data?.agriculturalCategories ?? [])
+          .map((category) => category?.category)
+          .filter(Boolean);
         const newCategories = ["Most-Recent", ...fetchedCategories];
         setCategories(newCategories);
         setActiveTab(newCategories[0].replace(/\s/g, "%20"));
@@ -71,8 +71,9 @@ const Landing = () => {
         .get(`${baseUrl}cart/get/${userId}`, { timeout: 15000 })
         .then((response) => {
           if (response.data) {
-            setCarter(response.data.cart);
-            dispatch(setCarte(response.data.cart));
+            const cart = Array.isArray(response.data.cart) ? response.data.cart : [];
+            setCarter(cart);
+            dispatch(setCarte(cart));
           }
         })
         .catch(() => {});
@@ -83,8 +84,11 @@ const Landing = () => {
       .get(`${baseUrl}product`, { timeout: 15000 })
       .then((response) => {
         if (response.data) {
-          setDetails(response.data.products ?? []);
-          setFilteredDetails(response.data.products ?? []);
+          const products = Array.isArray(response.data.products)
+            ? response.data.products.filter(Boolean)
+            : [];
+          setDetails(products);
+          setFilteredDetails(products);
         }
       })
       .catch(() => {})
@@ -93,18 +97,14 @@ const Landing = () => {
 
   // Update filteredDetails whenever searchField changes
   useEffect(() => {
-    const filteredProducts = details.filter(
-      (product) =>
-        product.product_name
-          .toLowerCase()
-          .includes(searchField.toLowerCase()) ||
-        product.product_cat.toLowerCase().includes(searchField.toLowerCase()) ||
-        product.product_brand_name
-          .toLowerCase()
-          .includes(searchField.toLowerCase()) ||
-        product.product_sub_cat
-          .toLowerCase()
-          .includes(searchField.toLowerCase()),
+    const query = searchField.toLowerCase();
+    const filteredProducts = details.filter((product) =>
+      [
+        product?.product_name,
+        product?.product_cat,
+        product?.product_brand_name,
+        product?.product_sub_cat,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query)),
     );
     setFilteredDetails(filteredProducts);
   }, [searchField, details]);

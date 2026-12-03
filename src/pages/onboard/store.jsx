@@ -57,10 +57,12 @@ const Store = () => {
       const apiUrl = getApiUrl(selectedCategories, page);
       try {
         const response = await axiosClient.get(apiUrl, { timeout: 8000 });
-        const data = response.data.products;
+        const data = Array.isArray(response.data?.products)
+          ? response.data.products.filter(Boolean)
+          : [];
 
         setGeneralProduct(data);
-        setTotalPages(response.data.totalPages);
+        setTotalPages(Math.max(1, Number(response.data?.totalPages) || 1));
       } catch (error) {
         setError(true);
       } finally {
@@ -74,9 +76,9 @@ const Store = () => {
     const fetchCategories = async () => {
       try {
         const response = await axiosClient.get("category/get");
-        const fetchedCategories = response.data.agriculturalCategories.map(
-          (category) => category.category,
-        );
+        const fetchedCategories = (response.data?.agriculturalCategories ?? [])
+          .map((category) => category?.category)
+          .filter(Boolean);
         setCategories(["All", ...fetchedCategories]);
       } catch (error) {
         console.error("Error fetching categories:", error);
@@ -124,8 +126,9 @@ const Store = () => {
     if (!user?._id) return;
     axiosClient.get(`cart/get/${user._id}`).then((response) => {
       if (response.data) {
-        setCarter(response.data.cart);
-        dispatch(setCarte(response.data.cart));
+        const cart = Array.isArray(response.data.cart) ? response.data.cart : [];
+        setCarter(cart);
+        dispatch(setCarte(cart));
       }
     });
   }, [user?._id, dispatch]);

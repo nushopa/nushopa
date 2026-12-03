@@ -1,5 +1,17 @@
 {
   "version": 1,
-  "include": ["/sitemap.xml"],
+  "include": [
+    "/",
+    "/about-us",
+    "/help",
+    "/merchant",
+    "/contact",
+    "/terms-and-conditions",
+    "/privacy-policy",
+    "/stories",
+    "/stories/*",
+    "/product/*",
+    "/sitemap.xml"
+  ],
   "exclude": []
 }

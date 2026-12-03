@@ -4,6 +4,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ProtectedRoute from "./components/protectedRoute/index.jsx";
 import NotFoundPage from "./pages/error/NotFoundPage.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import SessionBootstrap from "./components/auth/SessionBootstrap.jsx";
 
 import MainLayout from "./layouts/MainLayout.jsx";
@@ -43,6 +44,7 @@ function App() {
         <SessionBootstrap />
 
         <Router>
+          <ErrorBoundary>
           <Routes>
             <Route element={<MainLayout />}>
               <Route path="/" element={<GuestLanding />} />
@@ -52,6 +54,7 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/stories" element={<Stories />} />
               <Route path="/stories/:slug" element={<StoryDetail />} />
+              <Route path="/product/:id" element={<ProductDescription />} />
               <Route
                 path="/terms-and-conditions"
                 element={<TermsAndConditions />}
@@ -83,12 +86,12 @@ function App() {
                   path="/order-status/:reference"
                   element={<OrderStatus />}
                 />
-                <Route path="/product/:id" element={<ProductDescription />} />
               </Route>
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </ErrorBoundary>
         </Router>
 
         <ToastContainer
