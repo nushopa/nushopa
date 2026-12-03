@@ -61,7 +61,7 @@ const UserSignIn = () => {
       const target =
         typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
           ? from
-          : "/dashboard";
+          : "/";
       navigate(target, { replace: true });
     } catch (err) {
       toast.error(err?.data?.message || "An error occurred. Please try again.");
