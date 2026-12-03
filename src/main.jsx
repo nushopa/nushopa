@@ -8,12 +8,13 @@ import store, { persistor } from "./redux/store";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import CookieBanner from "./components/cookieBanner/CookieBanner.jsx";
 import AnalyticsConsent from "./components/analytics/AnalyticsConsent.jsx";
+import AppBootLoader from "./components/common/AppBootLoader.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <GoogleOAuthProvider clientId="664962540991-7b5gmbe2035ngf9kcl6leuunrp17jgvv.apps.googleusercontent.com">
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
+        <PersistGate loading={<AppBootLoader />} persistor={persistor}>
           <AnalyticsConsent />
           <App />
           <CookieBanner />
