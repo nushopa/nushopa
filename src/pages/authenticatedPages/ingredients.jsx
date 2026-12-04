@@ -11,15 +11,9 @@ const TABS = [
   ["assistant", "Ask the assistant"],
 ];
 
-/**
- * "Check your ingredients": every ready-made list in full, next to a cooking
- * assistant the customer can chat with. Both end in Continue -> cart.
- */
 export default function Ingredients() {
   const { data, isLoading, isError, refetch } = useGetIngredientListsQuery();
-  const [tab, setTab] = useState("lists"); // small screens show one panel at a time
-
-  // Lists with nothing in them aren't worth showing.
+  const [tab, setTab] = useState("lists");
   const lists = (data?.lists ?? []).filter((l) => l.items?.length > 0);
 
   return (

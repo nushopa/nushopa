@@ -14,7 +14,10 @@ const SessionBootstrap = () => {
       // A login or logout may finish while the startup profile request is still
       // in flight. Do not let that stale response overwrite the newer choice.
       if (!active || store.getState().user.sessionChecked) return;
-      if (user) dispatch(addUser(user));
+      // NEW: the access-token cookie is shared by every portal on the API host,
+      // so a staff login in another tab can leak in here. Only customers
+      // belong in the storefront session.
+      if (user && Number(user.role) === 2001) dispatch(addUser(user));
       else dispatch(clearUser());
     };
 

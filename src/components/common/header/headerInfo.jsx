@@ -43,11 +43,10 @@ const HeaderInfo = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { user } = useSelector((state) => state.user);
-  const isLoggedIn = !!user;
+const { user } = useSelector((state) => state.user);
+// CHANGED: was `const isLoggedIn = !!user;` — must match ProtectedRoute's rule
+const isLoggedIn = !!user && Number(user.role) === 2001;
 
-  // Profile picture comes straight from the profile object — no
-  // localStorage mirror.
   const profileImg = user?.profile_picture;
 
   const [logoutApi, { isLoading: isLoggingOut }] = useLogoutUserMutation();

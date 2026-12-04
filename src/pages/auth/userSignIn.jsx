@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { useLoginUserMutation } from "../../services/api";
 import { addUser } from "../../redux/user";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 import Auth from "./component/Auths";
@@ -11,6 +11,9 @@ import { InputField } from "./component/InputField";
 const CUSTOMER_ROLE = 2001;
 
 const UserSignIn = () => {
+  const { isLoggedIn, sessionChecked, user: sessionUser } = useSelector(
+    (state) => state.user,
+  );
   const [formData, setFormData] = useState({
     identifier: "", // email address OR phone number
     password: "",
@@ -38,6 +41,21 @@ const UserSignIn = () => {
     }
   };
 
+  // NEW: already signed in as a customer, so skip the form and go where they
+  // were headed (only same-site paths are followed).
+  if (
+    sessionChecked &&
+    isLoggedIn &&
+    Number(sessionUser?.role) === CUSTOMER_ROLE
+  ) {
+    const from = location.state?.from;
+    const dest =
+      typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+        ? from
+        : "/";
+    return <Navigate to={dest} replace />;
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (passwordError || isLoading) return;
@@ -50,6 +68,12 @@ const UserSignIn = () => {
 
     try {
       const res = await loginUser(postDataInfo).unwrap();
+
+      // NEW: never store a non-customer user in the storefront session.
+      if (Number(res?.user?.role) !== CUSTOMER_ROLE) {
+        toast.error("This account can't sign in to the store.");
+        return;
+      }
 
       // Web: backend already set the httpOnly access-token cookie via
       // Set-Cookie. We only keep the user object, and only in Redux.

@@ -17,8 +17,6 @@ function ProtectedRoute() {
     return <FullScreenLoader />;
   }
 
-  // Remember the page they wanted (e.g. a product from a popup advert) so
-  // sign-in can bring them back to it.
   return isLoggedIn && Number(user?.role) === CUSTOMER_ROLE ? (
     <Outlet />
   ) : (
