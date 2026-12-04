@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -13,13 +13,13 @@ import {
 } from "@heroicons/react/24/outline";
 
 import DefaultLayout from "../../layouts/defaultLayout";
-import axiosClient from "../../lib/axiosClient";
 import AddCommasToNumber from "../../lib/util/addComma";
 import { unitPrice, optionLabel, lineKey } from "../../lib/util/cartItem";
 import {
   useIncrementMutation,
   useDecrementMutation,
   useDeleteSingleCartMutation,
+  useGetCartsQuery,
 } from "../../services/cart";
 import useEstimatedDeliveryFee from "../../lib/hooks/useEstimatedDeliveryFee";
 import {
@@ -30,6 +30,7 @@ import {
 } from "../../lib/util/orderRules";
 
 const naira = (n) => `\u20A6${AddCommasToNumber(n)}`;
+const EMPTY_CART = [];
 
 // Keeps the first `max` words and adds an ellipsis if anything was cut.
 const truncateWords = (text = "", max = 10) => {
@@ -78,8 +79,6 @@ const Cart = () => {
   const [decrement] = useDecrementMutation();
   const [deleteCart] = useDeleteSingleCartMutation();
   const configuredDeliveryFee = useEstimatedDeliveryFee();
-  const [carts, setCarts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
 
   // Auth is cookie-based; the customer id comes from Redux (rehydrated
@@ -88,25 +87,12 @@ const Cart = () => {
   const userId = user?._id;
   const { isOpen, message: closedMessage } = useStoreStatus();
 
-  useEffect(() => {
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
-    axiosClient
-      .get(`cart/get/${userId}`)
-      .then((response) => {
-        if (response.data) setCarts(response.data.cart);
-      })
-      .finally(() => setLoading(false));
-  }, [userId]);
+  const { data: cartData, isLoading: loading } = useGetCartsQuery(userId, {
+    skip: !userId,
+  });
+  const carts = cartData?.cart ?? EMPTY_CART;
 
-  const reloadCart = async () => {
-    const res = await axiosClient.get(`cart/get/${userId}`);
-    setCarts(res.data.cart);
-  };
-
-  // Runs one cart mutation, then re-syncs. Locks the cart while it runs.
+  // The shared query cache applies the mutation optimistically and re-syncs.
   const runUpdate = async (itemId, mutation) => {
     if (updatingId) return;
     setUpdatingId(itemId);
@@ -116,11 +102,10 @@ const Cart = () => {
         toast.error(
           response.error?.data?.message || "Could not update your cart.",
         );
-      } else if (response.data) {
-        await reloadCart();
       }
     } catch (error) {
-      // handle error
+      console.error("Failed to update cart:", error);
+      toast.error("Could not update your cart.");
     } finally {
       setUpdatingId(null);
     }

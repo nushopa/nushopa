@@ -1,22 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
 import { Helmet } from "react-helmet-async";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 
 import { toast } from "react-toastify";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
-import axiosClient from "../../lib/axiosClient";
 import useAuth from "../../lib/hooks/useAuth";
 import AddCommasToNumber from "../../lib/util/addComma";
 import ProductImage from "../../components/atoms/productImage";
 import BackButton from "../../components/atoms/BackButton";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { setCartCount, setCarte } from "../../redux/cart";
 import {
   useAddToCartMutation,
   useDecrementMutation,
   useDeleteSingleCartMutation,
+  useGetCartsQuery,
   useIncrementMutation,
 } from "../../services/cart";
 import {
@@ -76,11 +74,6 @@ const ErrorState = ({ message, onRetry, onBack }) => (
   </div>
 );
 
-const syncCartCount = (cartItems, dispatch) => {
-  const uniqueIds = new Set(cartItems.map((i) => i.product_id?._id));
-  dispatch(setCartCount(uniqueIds.size));
-};
-
 /* Turns stored HTML (even double-escaped HTML) into clean paragraphs. */
 const toParagraphs = (html) => {
   if (!html) return [];
@@ -119,7 +112,6 @@ const GalleryImage = ({ src, name, className = "" }) => {
 export default function ProductDescription() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const { isAuthenticated, user } = useAuth();
   const userId = user?._id;
 
@@ -139,7 +131,11 @@ export default function ProductDescription() {
   const [decrement] = useDecrementMutation();
   const [deleteSingleCart] = useDeleteSingleCartMutation();
 
-  const [cartItem, setCartItem] = useState(null);
+  const { data: cartData, refetch: refetchCart } = useGetCartsQuery(userId, {
+    skip: !userId,
+  });
+  const cartItem =
+    cartData?.cart?.find((item) => item.product_id?._id === id) ?? null;
   const [busy, setBusy] = useState(false);
   const [qty, setQty] = useState(1); // quantity chosen before adding
   const [activeImage, setActiveImage] = useState(0);
@@ -170,29 +166,6 @@ export default function ProductDescription() {
     [product],
   );
 
-  const refreshCart = useCallback(async () => {
-    if (!userId) return [];
-    const res = await axiosClient.get(`cart/get/${userId}`);
-    const cart = res.data?.cart || [];
-    dispatch(setCarte(cart));
-    syncCartCount(cart, dispatch);
-    return cart;
-  }, [userId, dispatch]);
-
-  useEffect(() => {
-    if (!userId || !id) return;
-    let cancelled = false;
-    refreshCart()
-      .then((cart) => {
-        if (!cancelled)
-          setCartItem(cart.find((i) => i.product_id?._id === id) || null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, id, refreshCart]);
-
   const requireAuth = () => {
     if (isAuthenticated) return true;
     navigate("/sign-in");
@@ -200,10 +173,10 @@ export default function ProductDescription() {
   };
 
   const syncFromServer = async () => {
-    const cart = await refreshCart();
-    const item = cart.find((i) => i.product_id?._id === id) || null;
-    setCartItem(item);
-    return item;
+    const response = await refetchCart();
+    return (
+      response.data?.cart?.find((item) => item.product_id?._id === id) ?? null
+    );
   };
 
   // Adds the product, then bumps it up to the quantity picked in the stepper.
@@ -217,7 +190,12 @@ export default function ProductDescription() {
     }
     setBusy(true);
     try {
-      const res = await addToCart({ customer_id: userId, product_id: id });
+      const res = await addToCart({
+        customer_id: userId,
+        product_id: id,
+        product,
+        unit_price: product.product_price,
+      });
       if (res.error) {
         toast.error(res.error?.data?.message || "Could not add to cart.");
         return;
@@ -231,6 +209,7 @@ export default function ProductDescription() {
       }
     } catch (e) {
       console.error("Failed to add to cart:", e);
+      toast.error("Could not add to cart.");
     } finally {
       setBusy(false);
     }
@@ -240,14 +219,16 @@ export default function ProductDescription() {
     if (!requireAuth() || !cartItem || busy) return;
     setBusy(true);
     try {
-      await fn({ id: cartItem._id });
-    } catch (e) {
-      // a 404 means the line is already gone; the sync below corrects state
-    }
-    try {
+      const response = await fn({ id: cartItem._id });
+      if (response.error) {
+        toast.error(
+          response.error?.data?.message || "Could not update your cart.",
+        );
+      }
       await syncFromServer();
     } catch (e) {
-      setCartItem(null);
+      console.error("Failed to update cart:", e);
+      toast.error("Could not update your cart.");
     } finally {
       setBusy(false);
     }

@@ -31,6 +31,8 @@ export default function ProductItem({
     _id,
     product_price,
     price_options,
+    product_image,
+    product_name,
     carter,
     out_of_stock,
     is_disabled,
@@ -110,8 +112,9 @@ export default function ProductItem({
             <div className="flex shrink-0 items-center gap-3">
               <button
                 onClick={cart.handleDecrement}
+                disabled={cart.isAddingToCart}
                 aria-label="Decrease quantity"
-                className="flex h-8 w-8 items-center justify-center rounded-md bg-mainGreen text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-md bg-mainGreen text-white disabled:opacity-40"
               >
                 -
               </button>
@@ -120,7 +123,7 @@ export default function ProductItem({
               </span>
               <button
                 onClick={cart.handleIncrement}
-                disabled={!cart.canOrder}
+                disabled={!cart.canOrder || cart.isAddingToCart}
                 aria-label="Increase quantity"
                 className="flex h-8 w-8 items-center justify-center rounded-md bg-mainGreen text-white disabled:cursor-not-allowed disabled:opacity-40"
               >

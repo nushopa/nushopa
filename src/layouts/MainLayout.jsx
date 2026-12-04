@@ -5,7 +5,7 @@ import Header from "../components/common/header/index.jsx";
 import ScrollToTop from "../lib/util/scrollToTop.jsx";
 import FloatingCart from "../components/cart/FloatingCart.jsx";
 import useAuth from "../lib/hooks/useAuth.js";
-import { setCartCount } from "../redux/cart.jsx";
+import { setCarte, setCartCount } from "../redux/cart.jsx";
 import { useGetCartsQuery } from "../services/cart.jsx";
 import StoreClosedBanner from "../components/store/StoreClosedBanner.jsx";
 import PromoPopup from "../components/ads/PromoPopup.jsx";
@@ -25,6 +25,7 @@ const MainLayout = () => {
     const uniqueIds = new Set(
       data.cart.map((item) => item?.product_id?._id).filter(Boolean),
     );
+    dispatch(setCarte(data.cart));
     dispatch(setCartCount(uniqueIds.size));
   }, [data, dispatch]);
 

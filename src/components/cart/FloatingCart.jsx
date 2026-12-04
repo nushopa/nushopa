@@ -86,10 +86,16 @@ const FloatingCart = () => {
   const handleRemoveItem = async (cartItemId) => {
     setRemovingId(cartItemId);
     try {
-      await deleteCart({ id: cartItemId });
+      const response = await deleteCart({ id: cartItemId });
+      if (response.error) {
+        toast.error(
+          response.error?.data?.message || "Could not remove from cart.",
+        );
+      }
       // No manual refetch needed: invalidatesTags handles it.
     } catch (error) {
       console.error("Error removing item:", error);
+      toast.error("Could not remove from cart.");
     } finally {
       setRemovingId(null);
     }
@@ -103,14 +109,19 @@ const FloatingCart = () => {
       }
     } catch (error) {
       console.error("Error incrementing:", error);
+      toast.error("Could not update your cart.");
     }
   };
 
   const handleDecrement = async (productId) => {
     try {
-      await decrement({ id: productId });
+      const res = await decrement({ id: productId });
+      if (res?.error) {
+        toast.error(res.error?.data?.message || "Could not update your cart.");
+      }
     } catch (error) {
       console.error("Error decrementing:", error);
+      toast.error("Could not update your cart.");
     }
   };
 
