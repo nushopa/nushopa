@@ -6,11 +6,10 @@ import {
   CardFooter,
   Typography,
 } from "@material-tailwind/react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import ProductImage from "../atoms/productImage";
 import AddToCartIcon from "./AddToCartIcon";
 import ProductPrice from "./ProductPrice";
-import useAuth from "../../lib/hooks/useAuth";
 import useProductCardCart from "../../lib/hooks/useProductCardCart";
 
 export default function ProductItemStore({
@@ -25,8 +24,6 @@ export default function ProductItemStore({
   _id,
   carter,
 }) {
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const cart = useProductCardCart({
     _id,
     product_price,
@@ -43,16 +40,22 @@ export default function ProductItemStore({
     productNameMaxLength,
   );
 
+  const productUrl = `/product/${_id}`;
+
   return (
     <Card className="mx-auto flex h-full w-full max-w-sm flex-col overflow-hidden border border-gray-100 shadow-sm transition-shadow hover:shadow-md md:mx-0 md:w-90">
       <CardHeader
         shadow={false}
         floated={false}
         className="relative m-3 h-40 cursor-pointer md:h-52"
-        onClick={() =>
-          isAuthenticated ? navigate(`/product/${_id}`) : navigate("/sign-in")
-        }
       >
+        {/* Real link covering the whole image area so Google can crawl it */}
+        <Link
+          to={productUrl}
+          aria-label={product_name}
+          className="absolute inset-0 z-0"
+        />
+
         <div className="flex h-full w-full items-center justify-center rounded-lg bg-[#F2F2F2] p-4">
           <ProductImage
             product_image={product_image}
@@ -80,12 +83,15 @@ export default function ProductItemStore({
       </CardHeader>
 
       <CardBody className="px-4 pb-0 pt-1">
-        <Typography
-          className="truncate text-base font-medium capitalize text-mainGreen"
-          title={product_name}
-        >
-          {product_name}
-        </Typography>
+        {/* Product name is also a real link, which gives Google anchor text */}
+        <Link to={productUrl} className="block">
+          <Typography
+            className="truncate text-base font-medium capitalize text-mainGreen"
+            title={product_name}
+          >
+            {product_name}
+          </Typography>
+        </Link>
 
         {out_of_stock && (
           <Typography variant="small" className="mt-0.5 font-semibold text-red-600">
