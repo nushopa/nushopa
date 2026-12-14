@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FaShoppingCart,
   FaSignInAlt,
@@ -39,6 +39,7 @@ const IngredientsLink = ({ align = "center", className = "" }) => (
 
 const HeaderInfo = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -55,11 +56,39 @@ const isLoggedIn = !!user && Number(user.role) === 2001;
     ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase()
     : "?";
 
+  // The search term lives in the URL. Keep the box in step with it so it
+  // empties when the search is cleared elsewhere (category click, logo link...).
+  // Compared trimmed, so a trailing space the user just typed is not removed.
+  const urlQuery =
+    location.pathname === "/"
+      ? (new URLSearchParams(location.search).get("q") || "").trim()
+      : "";
+
   useEffect(() => {
+    setSearchQuery((current) => (current.trim() === urlQuery ? current : urlQuery));
+  }, [urlQuery]);
+
+  // Live search as the user types, debounced so we do not navigate (and
+  // re-render the whole store) on every single keystroke.
+  const previousQuery = useRef(searchQuery);
+  useEffect(() => {
+    const previous = previousQuery.current;
+    previousQuery.current = searchQuery;
     const trimmed = searchQuery.trim();
-    if (trimmed) {
-      navigate(`/?q=${encodeURIComponent(trimmed)}`, { replace: true });
+
+    if (!trimmed) {
+      // The user emptied the box: clear the search so every product shows again.
+      // (Not on first render, where an empty box just means "no ?q= yet".)
+      if (previous.trim() && urlQuery) navigate("/", { replace: true });
+      return undefined;
     }
+    if (trimmed === urlQuery) return undefined;
+    const id = setTimeout(() => {
+      navigate(`/?q=${encodeURIComponent(trimmed)}`, { replace: true });
+    }, 250);
+    return () => clearTimeout(id);
+    // urlQuery is deliberately not a dependency: only typing should navigate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, navigate]);
 
   const handleSearch = (query) => {

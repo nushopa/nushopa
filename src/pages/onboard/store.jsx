@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import axiosClient from "../../lib/axiosClient";
 import { useSelector, useDispatch } from "react-redux";
 import Breadcrumb from "../../components/molecule/breadcrumbs/breadcrumbs";
@@ -15,6 +15,9 @@ import { scrollToTop } from "../../lib/util/scrollUp";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import LandingAds from "../../components/ads/LandingAds";
 import CategoryMenu from "../../components/drawer/categoryMenu";
+import { useProductSearch } from "../../lib/hooks/useProductSearch";
+
+const PAGE_SIZE = 20;
 
 const Loader = () => {
   return <span className="loader"></span>;
@@ -33,11 +36,28 @@ const Store = () => {
   const openDrawer = () => setOpen(!open);
   const closeDrawer = () => setOpen(false);
   const location = useLocation();
-  const [searchField, setSearchField] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
   const user = useSelector((state) => state.user.user);
+  // Only the most recent page request may update the screen.
+  const latestRequest = useRef(0);
+
+  // The URL is the single source of truth for the search term.
+  const searchQuery = useMemo(
+    () => (new URLSearchParams(location.search).get("q") ?? "").trim(),
+    [location.search],
+  );
+
+  // Searches the WHOLE catalogue, not just the 20 products on this page.
+  const {
+    results: searchResults,
+    loading: searchLoading,
+    error: searchError,
+    fuzzy: searchFuzzy,
+    isSearching,
+    retry: retrySearch,
+  } = useProductSearch(searchQuery, { debounceMs: 0 });
 
   const getApiUrl = (selectedCategories, page) => {
     if (selectedCategories.includes("All")) {
@@ -52,11 +72,13 @@ const Store = () => {
 
   const fetchDataAndSetState = useCallback(
     async (page = currentPage) => {
+      const requestId = ++latestRequest.current;
       setLoading(true);
       setError(false);
       const apiUrl = getApiUrl(selectedCategories, page);
       try {
         const response = await axiosClient.get(apiUrl, { timeout: 8000 });
+        if (requestId !== latestRequest.current) return;
         const data = Array.isArray(response.data?.products)
           ? response.data.products.filter(Boolean)
           : [];
@@ -64,9 +86,12 @@ const Store = () => {
         setGeneralProduct(data);
         setTotalPages(Math.max(1, Number(response.data?.totalPages) || 1));
       } catch (error) {
+        if (requestId !== latestRequest.current) return;
         setError(true);
       } finally {
-        setTimeout(() => setLoading(false), 400);
+        setTimeout(() => {
+          if (requestId === latestRequest.current) setLoading(false);
+        }, 400);
       }
     },
     [currentPage, selectedCategories],
@@ -90,19 +115,20 @@ const Store = () => {
 
   // Runs on mount and whenever the page or category changes
   // (fetchDataAndSetState depends on both).
+  // While a search is active the results come from the full catalogue, so the
+  // per-page fetch is skipped (and runs again as soon as the search clears).
   useEffect(() => {
+    if (searchQuery) return;
     fetchDataAndSetState();
-  }, [fetchDataAndSetState]);
+  }, [fetchDataAndSetState, searchQuery]);
 
+  // A new search always starts on page 1 and searches every category.
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const query = params.get("q");
-    setSearchField(query || "");
-
-    if (query) {
+    setCurrentPage(1);
+    if (searchQuery) {
       setSelectedCategories(["All"]);
     }
-  }, [location.search]);
+  }, [searchQuery]);
 
   const handleCategoryToggle = (category) => {
     setSelectedCategories(() => {
@@ -133,25 +159,18 @@ const Store = () => {
     });
   }, [user?._id, dispatch]);
 
-  const normalizedSearch = searchField.toLowerCase().trim();
+  const searchTotalPages = Math.max(
+    1,
+    Math.ceil(searchResults.length / PAGE_SIZE),
+  );
 
-  // Brand and sub-category are optional, so every field is null-safe.
-  const has = (value) =>
-    String(value ?? "")
-      .toLowerCase()
-      .includes(normalizedSearch);
-
-  const filteredProducts = generalProduct.filter((product) => {
-    if (!normalizedSearch) return true;
-
-    return (
-      has(product.product_name) ||
-      has(product.product_cat) ||
-      has(product.product_brand_name) ||
-      has(product.product_sub_cat) ||
-      String(product.product_price).includes(normalizedSearch)
-    );
-  });
+  // What is shown: a slice of the search results, or the server's current page.
+  const visibleProducts = searchQuery
+    ? searchResults.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+    : generalProduct;
+  const visibleTotalPages = searchQuery ? searchTotalPages : totalPages;
+  const isLoading = searchQuery ? searchLoading : loading;
+  const hasError = searchQuery ? searchError : error;
 
   const handlePageChange = (newPage) => {
     if (newPage !== currentPage) {
@@ -206,19 +225,41 @@ const Store = () => {
           onCategoriesLoaded={setCategories}
         />
 
-        {loading && <Loader />}
+        {isLoading && <Loader />}
 
-        {!loading && !error && filteredProducts.length === 0 && (
-          <div>No matching products found.</div>
+        {!isLoading && !hasError && isSearching && searchFuzzy && (
+          <div className="w-full text-sm text-gray-600 md:col-span-full">
+            No exact match for &ldquo;{searchQuery}&rdquo;. Showing the closest
+            products instead.
+          </div>
         )}
 
-        {!loading && error && (
-          <div>Could not load products. Please try again.</div>
+        {!isLoading && !hasError && visibleProducts.length === 0 && (
+          <div>
+            {searchQuery
+              ? `No products found for \u201C${searchQuery}\u201D.`
+              : "No matching products found."}
+          </div>
         )}
 
-        {!loading && (
+        {!isLoading && hasError && (
+          <div>
+            Could not load products. Please try again.
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={retrySearch}
+                className="ml-2 font-semibold text-mainGreen underline"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+
+        {!isLoading && !hasError && (
           <div className="grid w-full grid-cols-1 gap-4 pb-24 md:grid-cols-2 md:pb-0 lg:grid-cols-3">
-            {filteredProducts.map((data, index) => (
+            {visibleProducts.map((data, index) => (
               <div key={data._id ?? index}>
                 <div className="mb-6 z-[0] block md:hidden w-full">
                   <ProductItemStore
@@ -240,11 +281,11 @@ const Store = () => {
         )}
       </div>
 
-      {!loading && totalPages > 1 && (
+      {!isLoading && visibleTotalPages > 1 && (
         <div className="flex w-full justify-center items-center mx-auto my-10">
           <CircularPagination
             currentPage={currentPage}
-            totalPages={totalPages}
+            totalPages={visibleTotalPages}
             onPageChange={handlePageChange}
           />
         </div>
