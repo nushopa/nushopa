@@ -1,9 +1,9 @@
-import { fetchBaseQuery, createApi } from "@reduxjs/toolkit/query/react";
-
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryWithSession } from "../lib/baseQueryWithSession";
 export const userApi = createApi({
   reducerPath: "userApi",
   tagTypes: ["User", "Advert", "Store", "Referral"],
-  baseQuery: fetchBaseQuery({
+  baseQuery: baseQueryWithSession({
     baseUrl: import.meta.env.VITE_BASE_URL,
     credentials: "include",
   }),
