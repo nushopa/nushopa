@@ -18,6 +18,7 @@ import SearchBar from "../search/SearchBar";
 import { useLogoutUserMutation } from "../../../services/api";
 import { clearUser } from "../../../redux/user";
 import NotificationBell from "../../notification/NotificationBell";
+import Logo from "../../../assets/christmas_logo 2.png";
 
 const IngredientsLink = ({ align = "center", className = "" }) => (
   <Link
@@ -118,7 +119,7 @@ const isLoggedIn = !!user && Number(user.role) === 2001;
               <div className="flex-1 flex items-center justify-start">
                 <Link to="/" className="flex-shrink-0">
                   <img
-                    src="https://res.cloudinary.com/phantom1245/image/upload/v1748627228/farm2home/nushoper_White-1_pfwupl.png"
+                    src={Logo}
                     alt="Nushopa Logo"
                     className="h-9 w-auto"
                     loading="lazy"
