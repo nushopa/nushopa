@@ -5,6 +5,17 @@ import DotsIndicator from "./component/DotsIndicator";
 import ProgressBar from "./component/ProgressBar";
 import { useGetAdvertsQuery } from "../../services/api";
 
+// Shape and corners of the banner
+const BOX = "relative w-full aspect-[WIDTH/HEIGHT] overflow-hidden rounded-3xl";
+
+// Makes whatever AdsBanner renders fill its box
+const FILL =
+  "[&>*]:block [&>*]:w-full [&>*]:h-full [&_img]:w-full [&_img]:h-full [&_img]:object-cover";
+
+const AdsWrapper = ({ children }) => (
+  <div className="w-full px-4 lg:px-[3.8%]">{children}</div>
+);
+
 const LandingAds = ({ autoPlayInterval = 4000, className = "" }) => {
   // Only normal banners here; promotions open as a popup (PromoPopup).
   const { data, isLoading, isError } = useGetAdvertsQuery("normal");
@@ -70,63 +81,68 @@ const LandingAds = ({ autoPlayInterval = 4000, className = "" }) => {
   // Loading state
   if (isLoading) {
     return (
-      <div
-        className={`relative overflow-hidden rounded-lg bg-[#D9D9D9] animate-pulse ${className}`}
-      />
+      <AdsWrapper>
+        <div className={`${BOX} bg-[#D9D9D9] animate-pulse ${className}`} />
+      </AdsWrapper>
     );
   }
 
   // Error or empty
   if (isError || total === 0) return null;
+
   if (total === 1) {
     return (
-      <div className={`relative overflow-hidden rounded-lg ${className}`}>
-        <AdsBanner src={ads[0].src} alt={ads[0].alt} link={ads[0].link} />
-      </div>
+      <AdsWrapper>
+        <div className={`${BOX} ${FILL} ${className}`}>
+          <AdsBanner src={ads[0].src} alt={ads[0].alt} link={ads[0].link} />
+        </div>
+      </AdsWrapper>
     );
   }
 
   return (
-    <div
-      className={`relative overflow-hidden rounded-lg select-none group ${className}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onPointerCancel={() => setIsDragging(false)}
-      aria-label="Advertisement carousel"
-      aria-roledescription="carousel"
-    >
+    <AdsWrapper>
       <div
-        className="flex h-full will-change-transform"
-        style={{
-          transform: `translateX(-${current * 100}%)`,
-          transition: animating
-            ? "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
-            : "none",
-        }}
+        className={`${BOX} select-none group ${className}`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => setIsDragging(false)}
+        aria-label="Advertisement carousel"
+        aria-roledescription="carousel"
       >
-        {ads.map((ad, i) => (
-          <div
-            key={i}
-            className="min-w-full h-full"
-            aria-hidden={i !== current}
-            aria-label={`Ad ${i + 1} of ${total}`}
-          >
-            <AdsBanner src={ad.src} alt={ad.alt} link={ad.link} />
-          </div>
-        ))}
+        <div
+          className="flex h-full will-change-transform"
+          style={{
+            transform: `translateX(-${current * 100}%)`,
+            transition: animating
+              ? "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
+              : "none",
+          }}
+        >
+          {ads.map((ad, i) => (
+            <div
+              key={ad.id ?? i}
+              className={`min-w-full h-full overflow-hidden rounded-3xl ${FILL}`}
+              aria-hidden={i !== current}
+              aria-label={`Ad ${i + 1} of ${total}`}
+            >
+              <AdsBanner src={ad.src} alt={ad.alt} link={ad.link} />
+            </div>
+          ))}
+        </div>
+
+        <NavArrow direction="left" onClick={prev} />
+        <NavArrow direction="right" onClick={next} />
+
+        <DotsIndicator total={total} current={current} goTo={goTo} />
+
+        {autoPlayInterval > 0 && !isHovered && (
+          <ProgressBar duration={autoPlayInterval} key={`${current}-progress`} />
+        )}
       </div>
-
-      <NavArrow direction="left" onClick={prev} />
-      <NavArrow direction="right" onClick={next} />
-
-      <DotsIndicator total={total} current={current} goTo={goTo} />
-
-      {autoPlayInterval > 0 && !isHovered && (
-        <ProgressBar duration={autoPlayInterval} key={`${current}-progress`} />
-      )}
-    </div>
+    </AdsWrapper>
   );
 };
 
