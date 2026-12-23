@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { HiArrowRight } from "react-icons/hi2";
 import IMG from "../../../assets/logo.png";
 import "./Auths.css";
@@ -168,7 +168,9 @@ const Auth = ({
           <div className="centered-auth-wrap">
             <div className="centered-auth-card">
               <div className="centered-logo-wrap">
-                <img src={IMG} alt="Nushopa" />
+                <Link to="/" aria-label="Go to home page">
+                  <img src={IMG} alt="Nushopa" />
+                </Link>
               </div>
               <div className="centered-form-fade">{children}</div>
             </div>
@@ -180,7 +182,9 @@ const Auth = ({
               <div className="auth-card-col w-full max-w-md mx-auto">
                 <div className={`auth-card ${formOnLeft ? "card-slide-left" : "card-slide-right"}`}>
                   <div className="logo-wrap">
-                    <img src={IMG} alt="Nushopa" />
+                    <Link to="/" aria-label="Go to home page">
+                      <img src={IMG} alt="Nushopa" />
+                    </Link>
                   </div>
                   <div className="form-fade">{children}</div>
                   {buttonText && (
