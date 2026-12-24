@@ -327,14 +327,14 @@ const Store = () => {
           <div className="grid w-full grid-cols-1 gap-4 pb-24 md:grid-cols-2 md:pb-0 lg:grid-cols-3">
             {visibleProducts.map((data, index) => (
               <div key={data._id ?? index}>
-                <div className="mb-6 z-[0] block md:hidden w-full">
+                <div className="mb-6 z-[0] block w-full md:hidden">
                   <ProductItemStore
                     {...data}
                     productNameMaxLength={19}
                     carter={carter}
                   />
                 </div>
-                <div className="mb-2 hidden md:block w-full">
+                <div className="mb-2 hidden w-full md:block">
                   <ProductItem
                     {...data}
                     productNameMaxLength={19}

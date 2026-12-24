@@ -9,7 +9,7 @@ import {
 import { Link } from "react-router-dom";
 import ProductImage from "../atoms/productImage";
 import AddToCartIcon from "./AddToCartIcon";
-import ProductPrice from "./ProductPrice";
+import ProductPrice, { ProductOptions } from "./ProductPrice";
 import useProductCardCart from "../../lib/hooks/useProductCardCart";
 import { BuildingStorefrontIcon, MapPinIcon } from "@heroicons/react/24/outline";
 
@@ -46,11 +46,15 @@ export default function ProductItem({
   const productUrl = `/product/${_id}`;
 
   return (
-    <Card className="flex h-full w-56 flex-col overflow-hidden border border-gray-100 shadow-sm transition-shadow hover:shadow-md md:w-72">
+    <Card
+      className={`relative flex w-56 flex-col border border-gray-100 shadow-sm transition-shadow hover:shadow-md md:w-72 ${
+        cart.optionsOpen ? "z-30" : "z-0"
+      }`}
+    >
       <CardHeader
         shadow={false}
         floated={false}
-        className="relative m-3 h-40 cursor-pointer md:h-52"
+        className="relative m-3 mb-0 h-40 cursor-pointer md:h-52"
       >
         {/* Real link covering the whole image area so Google can crawl it */}
         <Link
@@ -59,7 +63,7 @@ export default function ProductItem({
           className="absolute inset-0 z-0"
         />
 
-        <div className="flex h-full w-full items-center justify-center rounded-lg bg-[#F2F2F2] p-4">
+        <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F6F4] p-4">
           <ProductImage
             product_image={product_image}
             truncatedProductName={truncatedProductName}
@@ -85,11 +89,11 @@ export default function ProductItem({
         </div>
       </CardHeader>
 
-      <CardBody className="px-4 pb-0 pt-1">
+      <CardBody className="px-4 pb-0 pt-3">
         {/* Product name is also a real link, which gives Google anchor text */}
         <Link to={productUrl} className="block">
           <Typography
-            className="truncate text-base font-medium capitalize text-mainGreen"
+            className="line-clamp-2 text-[15px] font-semibold capitalize leading-5 text-mainGreen"
             title={product_name}
           >
             {product_name}
@@ -97,70 +101,80 @@ export default function ProductItem({
         </Link>
 
         {(vendor_name || vendor_location) && (
-          <div className="mt-1 space-y-0.5 text-xs text-gray-600">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] leading-4">
             {vendor_name && (
-              <p className="flex items-center gap-1" title={vendor_name}>
+              <span
+                className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 font-medium text-green-800"
+                title={vendor_name}
+              >
                 <BuildingStorefrontIcon
-                  className="h-3.5 w-3.5 shrink-0"
+                  className="h-3 w-3 shrink-0"
                   aria-hidden="true"
                 />
                 <span className="truncate">{vendor_name}</span>
-              </p>
+              </span>
             )}
             {vendor_location && (
-              <p
-                className="flex items-center gap-1 text-gray-500"
+              <span
+                className="inline-flex min-w-0 max-w-full items-center gap-1 text-gray-500"
                 title={vendor_location}
               >
-                <MapPinIcon
-                  className="h-3.5 w-3.5 shrink-0"
-                  aria-hidden="true"
-                />
+                <MapPinIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{vendor_location}</span>
-              </p>
+              </span>
             )}
           </div>
         )}
 
-        {out_of_stock && (
-          <Typography variant="small" className="mt-0.5 font-semibold text-red-600">
-            Out of Stock
-          </Typography>
+        {(out_of_stock || is_disabled || !cart.isOpen) && (
+          <div className="mt-2">
+            {out_of_stock && (
+              <Typography variant="small" className="font-semibold text-red-600">
+                Out of Stock
+              </Typography>
+            )}
+            {!out_of_stock && is_disabled && (
+              <Typography variant="small" className="font-semibold text-amber-700">
+                Currently unavailable
+              </Typography>
+            )}
+            {!out_of_stock && !is_disabled && !cart.isOpen && (
+              <Typography variant="small" className="font-semibold text-red-600">
+                Market closed
+              </Typography>
+            )}
+          </div>
         )}
-        {!out_of_stock && is_disabled && (
-          <Typography variant="small" className="mt-0.5 font-semibold text-amber-700">
-            Currently unavailable
-          </Typography>
-        )}
-        {!out_of_stock && !is_disabled && !cart.isOpen && (
-          <Typography variant="small" className="mt-0.5 font-semibold text-red-600">
-            Market closed
-          </Typography>
+
+        {cart.options.length > 0 && (
+          <div className="mt-3">
+            <ProductOptions cart={cart} />
+          </div>
         )}
       </CardBody>
 
-      <CardFooter className="mt-auto px-4 pb-4 pt-2">
+      <CardFooter className="px-4 pb-4 pt-3">
         <div className="flex items-end justify-between gap-3">
           <ProductPrice cart={cart} />
 
           {cart.showQuantityDiv && !out_of_stock && (
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
               <button
                 onClick={cart.handleDecrement}
                 disabled={cart.isAddingToCart}
                 aria-label="Decrease quantity"
-                className="flex h-8 w-8 items-center justify-center rounded-md bg-mainGreen text-white disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-sm font-semibold text-mainGreen transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 -
               </button>
-              <span className="min-w-[1.25rem] text-center text-lg font-medium text-neutral-600 font-workSans">
+              <span className="min-w-[1.5rem] text-center text-sm font-semibold tabular-nums text-gray-700">
                 {cart.productQuantity}
               </span>
               <button
                 onClick={cart.handleIncrement}
                 disabled={!cart.canOrder || cart.isAddingToCart}
                 aria-label="Increase quantity"
-                className="flex h-8 w-8 items-center justify-center rounded-md bg-mainGreen text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-mainGreen text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 +
               </button>
