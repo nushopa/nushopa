@@ -21,7 +21,7 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
-export default function TabItem({ category, carter }) {
+export default function TabItem({ category, carter, department = "" }) {
   const [loading, setLoading] = useState(true);
   const [generalProduct, setGeneralProduct] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,11 +30,14 @@ export default function TabItem({ category, carter }) {
   const debouncedCategory = useDebounce(category, 300); // Debounce category changes
 
   const getApiUrl = (category, page = 1) => {
+    const departmentParam = department
+      ? `&department=${encodeURIComponent(department)}`
+      : "";
     if (category === "Most-Recent") {
-      return `product?page=${page}&limit=50`;
+      return `product?page=${page}&limit=50${departmentParam}`;
     } else {
       const categoryQueryParam = `q=${category}`;
-      return `product?${categoryQueryParam}&page=${page}&limit=40`;
+      return `product?${categoryQueryParam}&page=${page}&limit=40${departmentParam}`;
     }
   };
 
@@ -72,13 +75,14 @@ export default function TabItem({ category, carter }) {
         setLoading(false);
       }
     },
-    [debouncedCategory],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [debouncedCategory, department],
   );
 
   useEffect(() => {
     setCurrentPage(1);
     fetchDataAndSetState(1);
-  }, [debouncedCategory, fetchDataAndSetState]);
+  }, [debouncedCategory, department, fetchDataAndSetState]);
 
   const handlePageChange = (newPage) => {
     if (newPage !== currentPage) {

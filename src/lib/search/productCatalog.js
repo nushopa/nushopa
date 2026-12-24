@@ -7,12 +7,18 @@ const MAX_PAGES = 100; // safety net against a runaway loop
 const BATCH = 5; // pages fetched in parallel
 const TTL_MS = 5 * 60 * 1000;
 
-let cache = null; // { items, at }
-let inflight = null;
+// One cache/in-flight entry per department ("" = backend default).
+const caches = new Map(); // key -> { items, at }
+const inflight = new Map(); // key -> Promise
 
-const fetchPage = async (page) => {
+const cacheKey = (department) => (department ? String(department) : "");
+
+const fetchPage = async (page, department) => {
+  const departmentParam = department
+    ? `&department=${encodeURIComponent(department)}`
+    : "";
   const { data } = await axios.get(
-    `${API_BASE_URL}product?page=${page}&limit=${PAGE_SIZE}`,
+    `${API_BASE_URL}product?page=${page}&limit=${PAGE_SIZE}${departmentParam}`,
     { timeout: 15000 },
   );
   return {
@@ -31,8 +37,8 @@ const dedupe = (items) => {
   });
 };
 
-const loadAll = async () => {
-  const first = await fetchPage(1);
+const loadAll = async (department) => {
+  const first = await fetchPage(1, department);
   let items = [...first.products];
 
   if (first.totalPages) {
@@ -40,13 +46,15 @@ const loadAll = async () => {
     for (let start = 2; start <= last; start += BATCH) {
       const pages = [];
       for (let p = start; p < start + BATCH && p <= last; p++) pages.push(p);
-      const results = await Promise.all(pages.map(fetchPage));
+      const results = await Promise.all(
+        pages.map((page) => fetchPage(page, department)),
+      );
       results.forEach((r) => items.push(...r.products));
     }
   } else {
     // Server did not report totalPages: keep going until a page adds nothing.
     for (let page = 2; page <= MAX_PAGES; page++) {
-      const { products } = await fetchPage(page);
+      const { products } = await fetchPage(page, department);
       const before = dedupe(items).length;
       items = dedupe([...items, ...products]);
       if (items.length === before) break;
@@ -57,18 +65,23 @@ const loadAll = async () => {
 };
 
 /** Synchronously returns the cached catalogue (or null if not loaded yet). */
-export const getCachedProducts = () => cache?.items ?? null;
+export const getCachedProducts = (department = "") => {
+  const entry = caches.get(cacheKey(department));
+  return entry?.items ?? null;
+};
 
-/** Loads (or returns the cached) full catalogue. */
-export function fetchAllProducts({ force = false } = {}) {
+/** Loads (or returns the cached) full catalogue for a department. */
+export function fetchAllProducts({ force = false, department = "" } = {}) {
+  const key = cacheKey(department);
+  const cache = caches.get(key);
   if (!force && cache && Date.now() - cache.at < TTL_MS) {
     return Promise.resolve(cache.items);
   }
-  if (inflight) return inflight;
+  if (inflight.has(key)) return inflight.get(key);
 
-  inflight = loadAll()
+  const request = loadAll(department)
     .then((items) => {
-      cache = { items, at: Date.now() };
+      caches.set(key, { items, at: Date.now() });
       return items;
     })
     .catch((error) => {
@@ -77,8 +90,9 @@ export function fetchAllProducts({ force = false } = {}) {
       throw error;
     })
     .finally(() => {
-      inflight = null;
+      inflight.delete(key);
     });
 
-  return inflight;
+  inflight.set(key, request);
+  return request;
 }

@@ -15,22 +15,33 @@ const useDebouncedValue = (value, delay) => {
 };
 
 
-export function useProductSearch(query, { debounceMs = 200 } = {}) {
+export function useProductSearch(
+  query,
+  { debounceMs = 200, department = "", enabled = true } = {},
+) {
   const debouncedQuery = useDebouncedValue(query ?? "", debounceMs);
   const isSearching = debouncedQuery.trim().length > 0;
 
-  const [catalog, setCatalog] = useState(() => getCachedProducts());
+  // Track which department the catalogue belongs to, so switching
+  // departments never searches the previous department's products.
+  const [catalogState, setCatalogState] = useState(() => ({
+    department,
+    items: getCachedProducts(department),
+  }));
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
+  const catalog =
+    catalogState.department === department ? catalogState.items : null;
+
   // Only hit the API once someone actually searches.
   useEffect(() => {
-    if (!isSearching) return undefined;
+    if (!isSearching || !enabled) return undefined;
     let cancelled = false;
     setError(false);
-    fetchAllProducts({ force: attempt > 0 })
+    fetchAllProducts({ force: attempt > 0, department })
       .then((items) => {
-        if (!cancelled) setCatalog(items);
+        if (!cancelled) setCatalogState({ department, items });
       })
       .catch(() => {
         if (!cancelled) setError(true);
@@ -38,7 +49,7 @@ export function useProductSearch(query, { debounceMs = 200 } = {}) {
     return () => {
       cancelled = true;
     };
-  }, [isSearching, attempt]);
+  }, [isSearching, attempt, department, enabled]);
 
   const { items, fuzzy } = useMemo(
     () =>
@@ -56,7 +67,9 @@ export function useProductSearch(query, { debounceMs = 200 } = {}) {
     // "Loading" also covers the debounce gap, so UIs never claim "no results"
     // for a query that has not been searched yet.
     loading:
-      isSearching && !error && (!catalog || debouncedQuery !== (query ?? "")),
+      isSearching &&
+      !error &&
+      (!enabled || !catalog || debouncedQuery !== (query ?? "")),
     retry: () => setAttempt((n) => n + 1),
   };
 }

@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Radio, Typography } from "@material-tailwind/react";
-import { TrashIcon, PlusIcon } from "@heroicons/react/24/outline";
+import {
+  GlobeAltIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
 import Delivery from "../delivery/delivery";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -11,11 +15,27 @@ export default function AddressBook({
   setSelectedAddress,
   existingArray,
   setExistingArray,
+  startWithInternational = false,
+  openInternationalSignal = 0,
 }) {
-  const [showAddressBook, setShowAddressBook] = useState(true);
+  const [showAddressBook, setShowAddressBook] = useState(
+    !startWithInternational,
+  );
+  const [addingInternational, setAddingInternational] = useState(
+    Boolean(startWithInternational),
+  );
   const [loading, setLoading] = useState(true);
+  const internationalModeRef = useRef(Boolean(startWithInternational));
   const { user } = useSelector((state) => state.user);
   const userId = user?._id;
+
+  useEffect(() => {
+    if (startWithInternational || openInternationalSignal > 0) {
+      internationalModeRef.current = true;
+      setAddingInternational(true);
+      setShowAddressBook(false);
+    }
+  }, [startWithInternational, openInternationalSignal]);
 
   useEffect(() => {
     if (!userId) {
@@ -28,7 +48,7 @@ export default function AddressBook({
       .then((response) => {
         if (response.data.checkout) {
           setExistingArray(response.data.checkout);
-          setShowAddressBook(true);
+          if (!internationalModeRef.current) setShowAddressBook(true);
         }
       })
       .catch((error) => {
@@ -45,12 +65,23 @@ export default function AddressBook({
   // Auto-select the first saved address once addresses have loaded, so the
   // delivery fee populates immediately instead of waiting for a manual click.
   useEffect(() => {
-    if (!loading && existingArray.length > 0 && selectedAddress === null) {
+    if (
+      !loading &&
+      existingArray.length > 0 &&
+      selectedAddress === null &&
+      !addingInternational
+    ) {
       setSelectedAddress(0);
     }
-  }, [loading, existingArray, selectedAddress, setSelectedAddress]);
+  }, [loading, existingArray, selectedAddress, setSelectedAddress, addingInternational]);
 
   const handleAddAddressClick = () => {
+    setAddingInternational(false);
+    setShowAddressBook(false);
+  };
+
+  const handleAddInternationalClick = () => {
+    setAddingInternational(true);
     setShowAddressBook(false);
   };
 
@@ -62,6 +93,7 @@ export default function AddressBook({
       if (addresses.length > 0) {
         setSelectedAddress(addresses.length - 1);
       }
+      setAddingInternational(false);
       setShowAddressBook(true);
       return addresses.length > 0;
     } catch (error) {
@@ -133,6 +165,9 @@ export default function AddressBook({
                       className="font-normal"
                     >
                       {item.city}
+                      {item.country && item.country !== "NG"
+                        ? `, ${item.country}`
+                        : ""}
                     </Typography>
                   </div>
                 }
@@ -152,17 +187,37 @@ export default function AddressBook({
           </div>
         ))
       ) : (
-        <Delivery onAddressAdded={handleAddressAdded} />
+        <Delivery
+          key={addingInternational ? "international" : "local"}
+          onAddressAdded={handleAddressAdded}
+          initialCountry={addingInternational ? "" : "NG"}
+          onCancel={
+            existingArray.length > 0
+              ? () => {
+                  setAddingInternational(false);
+                  setShowAddressBook(true);
+                }
+              : undefined
+          }
+        />
       )}
-      {showAddressBook && (
-        <div>
+      {showAddressBook && existingArray.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button
             onClick={handleAddAddressClick}
             variant="text"
-            className="flex text-mainGreen items-center gap-2 w-[10rem]"
+            className="flex text-mainGreen items-center gap-2"
           >
             <PlusIcon className="text-mainGreen w-6 h-5" />
             <div>Add Address</div>
+          </Button>
+          <Button
+            onClick={handleAddInternationalClick}
+            variant="text"
+            className="flex text-mainGreen items-center gap-2"
+          >
+            <GlobeAltIcon className="text-mainGreen w-5 h-5" />
+            <div>Add international address</div>
           </Button>
         </div>
       )}

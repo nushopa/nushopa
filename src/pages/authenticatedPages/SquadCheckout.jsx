@@ -1,6 +1,7 @@
 import { toast } from "react-toastify";
 import { useEffect, useRef, useState } from "react";
 import { useInitializePaymentMutation } from "../../services/api";
+import OrderTypeNotice from "../../components/order/OrderTypeNotice";
 
 const SquadCheckout = ({ email, address, userId, deliveryQuoteId }) => {
   const [initializePayment] = useInitializePaymentMutation();
@@ -89,12 +90,20 @@ const SquadCheckout = ({ email, address, userId, deliveryQuoteId }) => {
   const nairaSymbol = String.fromCharCode(8358);
 
   return (
-    <button
-      onClick={goToCheckout}
-      className="bg-black text-white h-11 rounded-md text-sm font-semibold mt-4 w-full"
-    >
-      {`Proceed To Pay ${nairaSymbol}${txn.amount.toLocaleString()}`}
-    </button>
+    <div className="mt-4 space-y-2">
+      <OrderTypeNotice
+        orderType={txn.order_type || "local"}
+        isBulk={Boolean(txn.is_bulk)}
+        country={txn.country}
+        compact
+      />
+      <button
+        onClick={goToCheckout}
+        className="bg-black text-white h-11 rounded-md text-sm font-semibold w-full"
+      >
+        {`Proceed To Pay ${nairaSymbol}${txn.amount.toLocaleString()}`}
+      </button>
+    </div>
   );
 };
 

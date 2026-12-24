@@ -9,17 +9,27 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import CookieBanner from "./components/cookieBanner/CookieBanner.jsx";
 import AnalyticsConsent from "./components/analytics/AnalyticsConsent.jsx";
 import AppBootLoader from "./components/common/AppBootLoader.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+
+window.__nushopaBooted = true;
+
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  window.__nushopaReloadOnce?.("preload");
+});
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <GoogleOAuthProvider clientId="664962540991-7b5gmbe2035ngf9kcl6leuunrp17jgvv.apps.googleusercontent.com">
-      <Provider store={store}>
-        <PersistGate loading={<AppBootLoader />} persistor={persistor}>
-          <AnalyticsConsent />
-          <App />
-          <CookieBanner />
-        </PersistGate>
-      </Provider>
-    </GoogleOAuthProvider>
+    <ErrorBoundary>
+      <GoogleOAuthProvider clientId="664962540991-7b5gmbe2035ngf9kcl6leuunrp17jgvv.apps.googleusercontent.com">
+        <Provider store={store}>
+          <PersistGate loading={<AppBootLoader />} persistor={persistor}>
+            <AnalyticsConsent />
+            <App />
+            <CookieBanner />
+          </PersistGate>
+        </Provider>
+      </GoogleOAuthProvider>
+    </ErrorBoundary>
   </React.StrictMode>,
 );

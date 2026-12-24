@@ -12,15 +12,17 @@ import { truncateString } from "../lib/util/truncateString";
 import SearchBar from "../components/common/search/SearchBar";
 import { useProductSearch } from "../lib/hooks/useProductSearch";
 
-export default function DashboardLayout({ children }) {
+export default function DashboardLayout({ children, searchDepartment = "" }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchField, setSearchField] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  // Suggestions come from the whole catalogue, not just the first API page.
+  // Suggestions come from the whole catalogue of the current department, not
+  // just the first API page.
   const { results, loading, isSearching } = useProductSearch(searchField, {
     debounceMs: 250,
+    department: searchDepartment,
   });
   const suggestions = results; // every match; the list scrolls
   const showDropdown =
@@ -69,7 +71,7 @@ export default function DashboardLayout({ children }) {
 
   return (
     <div>
-      <div className="flex md:hidden my-3 w-[95%] mx-auto relative">
+      <div className="site-container flex md:hidden my-3 relative">
         <SearchBar
           placeholder="What would you like to order today?"
           value={searchField}
@@ -109,7 +111,7 @@ export default function DashboardLayout({ children }) {
         )}
       </div>
 
-      <main className="px-3 py-5 md:px-14 md:py-12">{children}</main>
+      <main className="site-container py-5 md:py-12">{children}</main>
     </div>
   );
 }

@@ -22,6 +22,9 @@ import {
   useGetCartsQuery,
 } from "../../services/cart";
 import useEstimatedDeliveryFee from "../../lib/hooks/useEstimatedDeliveryFee";
+import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import OrderTypeNotice from "../order/OrderTypeNotice";
+import { classifyOrder } from "../../lib/util/orderClassification";
 import {
   MIN_ORDER_SUBTOTAL,
   calcServiceCharge,
@@ -134,6 +137,13 @@ const Cart = () => {
   const cannotCheckout = !isOpen || disabledItems.length > 0;
   const deliveryFee = configuredDeliveryFee ?? 0;
   const total = subtotal + deliveryFee + serviceCharges;
+  const cartClassification = classifyOrder({
+    lines: carts.map((item) => ({
+      product_quatity: item.product_quatity,
+      unit_price: unitPrice(item),
+    })),
+    subtotal,
+  });
 
   return (
     <DefaultLayout>
@@ -279,6 +289,37 @@ const Cart = () => {
                 <h2 className="text-lg font-semibold text-gray-900">
                   Order summary
                 </h2>
+
+                {cartClassification.is_bulk && (
+                  <OrderTypeNotice
+                    orderType={cartClassification.order_type}
+                    isBulk={cartClassification.is_bulk}
+                    country={cartClassification.country}
+                    className="mt-4"
+                  />
+                )}
+
+                <div className="mt-4 rounded-xl border border-mainGreen/30 bg-green-50 p-3">
+                  <div className="flex items-start gap-3">
+                    <GlobeAltIcon className="mt-0.5 h-5 w-5 shrink-0 text-mainGreen" />
+                    <div>
+                      <p className="text-sm font-semibold text-mainGreen">
+                        Shipping to another country?
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+                        Add the recipient&apos;s international address at
+                        checkout. Export shipping is charged by weight.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/checkout?ship=international")}
+                    className="mt-2.5 w-full rounded-lg border border-mainGreen bg-white px-3 py-2 text-sm font-medium text-mainGreen transition hover:bg-green-100"
+                  >
+                    Ship to another country
+                  </button>
+                </div>
 
                 <div className="mt-5 space-y-3">
                   <SummaryRow label="Subtotal" value={naira(subtotal)} />

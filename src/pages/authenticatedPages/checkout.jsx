@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { StepperWithContent } from "../../components/atoms/stepper/stepper";
 import DefaultLayout from "../../layouts/defaultLayout";
 import AddressBook from "../../components/molecule/addressBook/addressBook";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@material-tailwind/react";
 import { useSelector } from "react-redux";
 import axiosClient from "../../lib/axiosClient";
@@ -11,6 +11,9 @@ import AddCommasToNumber from "../../lib/util/addComma";
 import { unitPrice, optionLabel } from "../../lib/util/cartItem";
 import SquadCheckout from "./SquadCheckout";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
+import OrderTypeNotice from "../../components/order/OrderTypeNotice";
+import { classifyOrder } from "../../lib/util/orderClassification";
+import { GlobeAltIcon } from "@heroicons/react/24/outline";
 
 import {
   MIN_ORDER_SUBTOTAL,
@@ -28,7 +31,13 @@ export default function Checkout() {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState("");
   const [quoteRefreshKey, setQuoteRefreshKey] = useState(0);
+  const [orderPreview, setOrderPreview] = useState(null);
   const [shop, setShop] = useState([]);
+  const [searchParams] = useSearchParams();
+  const startWithInternational = searchParams.get("ship") === "international";
+  const [openInternationalSignal, setOpenInternationalSignal] = useState(0);
+  const openInternationalAddress = () =>
+    setOpenInternationalSignal((signal) => signal + 1);
   let navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
   const [activeStep, setActiveStep] = useState(1);
@@ -73,16 +82,74 @@ export default function Checkout() {
     0,
   );
   const totalQuantity = shop.reduce((n, i) => n + i.product_quatity, 0);
-
-  const delivery = deliveryOptions?.[deliveryMode]?.deliveryFee ?? 0;
-  const serviceCharge = calcServiceCharge(subtotal);
-  const belowMinimum =
-    !loading && shop.length > 0 && !meetsMinimumOrder(subtotal);
-  const total = subtotal + delivery + serviceCharge;
+  const cartSignature = shop
+    .map((item) => `${item._id}:${item.product_quatity}`)
+    .join("|");
 
   const resolvedAddress =
     selectedAddress !== null ? existingArray[selectedAddress] : null;
+
+  const localClassification = classifyOrder({
+    lines: shop.map((item) => ({
+      product_quatity: item.product_quatity,
+      unit_price: unitPrice(item),
+    })),
+    subtotal,
+    address: resolvedAddress,
+  });
+  const previewMatches =
+    orderPreview &&
+    orderPreview.total_quantity === totalQuantity &&
+    Number(orderPreview.subtotal) === Number(subtotal);
+  const classification = previewMatches
+    ? {
+        order_type: orderPreview.order_type,
+        is_bulk: orderPreview.is_bulk,
+        country: orderPreview.country,
+      }
+    : localClassification;
+  const isExportOrder = classification.order_type === "export";
+
+  const delivery = deliveryOptions?.[deliveryMode]?.deliveryFee ?? 0;
+  const serviceCharge =
+    previewMatches && orderPreview.service_fee != null
+      ? orderPreview.service_fee
+      : calcServiceCharge(subtotal);
+  const belowMinimum =
+    !loading && shop.length > 0 && !meetsMinimumOrder(subtotal);
+  const total = subtotal + delivery + serviceCharge;
+  const feeLabel = isExportOrder
+    ? deliveryMode === "fast"
+      ? "Fast shipping fee:"
+      : "Shipping fee:"
+    : deliveryMode === "fast"
+      ? "Fast delivery fee:"
+      : "Standard delivery fee:";
   const selectedQuote = deliveryOptions?.[deliveryMode];
+
+  useEffect(() => {
+    if (!userId) {
+      setOrderPreview(null);
+      return;
+    }
+    let cancelled = false;
+    axiosClient
+      .post("checkout/order-preview", {
+        customer_id: userId,
+        address: resolvedAddress || {},
+      })
+      .then(({ data }) => {
+        if (!cancelled) setOrderPreview(data);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("Could not load order preview:", error);
+        setOrderPreview(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, resolvedAddress, cartSignature]);
 
   useEffect(() => {
     if (!userId || !resolvedAddress) {
@@ -210,11 +277,35 @@ export default function Checkout() {
               status === "delivery" ? "peer-checked/delivery:block  " : "hidden"
             }
           >
+            <div className="mx-1 mt-3 flex flex-col gap-3 rounded-xl border border-mainGreen/30 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <GlobeAltIcon className="mt-0.5 h-5 w-5 shrink-0 text-mainGreen" />
+                <div>
+                  <p className="text-sm font-semibold text-mainGreen">
+                    Shipping to another country?
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+                    Choose a saved address in another country or add the
+                    recipient&apos;s international address. Export shipping is
+                    charged by weight.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={openInternationalAddress}
+                className="shrink-0 rounded-lg border border-mainGreen bg-white px-3 py-2 text-sm font-medium text-mainGreen transition hover:bg-green-100"
+              >
+                Add international address
+              </button>
+            </div>
             <AddressBook
               selectedAddress={selectedAddress}
               setSelectedAddress={setSelectedAddress}
               existingArray={existingArray}
               setExistingArray={setExistingArray}
+              startWithInternational={startWithInternational}
+              openInternationalSignal={openInternationalSignal}
             />
             {resolvedAddress && (
               <div className="mt-6 rounded-md border border-gray-200 p-4">
@@ -296,6 +387,19 @@ export default function Checkout() {
             </div>
           </div>
 
+          {shop.length > 0 && (
+            <OrderTypeNotice
+              orderType={classification.order_type}
+              isBulk={classification.is_bulk}
+              country={classification.country}
+              className="mt-4"
+              actionLabel={
+                isExportOrder ? undefined : "Add international address"
+              }
+              onAction={isExportOrder ? undefined : openInternationalAddress}
+            />
+          )}
+
           {/* What is being bought: product, chosen option, line total */}
           {shop.length > 0 && (
             <ul className="mt-4 divide-y divide-gray-200">
@@ -337,9 +441,7 @@ export default function Checkout() {
           </div>
           <div className="mt-5 flex border-b border-[#7E7E7E] pt-3 pb-1 justify-between items-center">
             <div className="text-[#7E7E7E] text-[20px] font-medium font-workSans">
-              {deliveryMode === "fast"
-                ? "Fast delivery fee:"
-                : "Standard delivery fee:"}
+              {feeLabel}
             </div>
             <div className="text-black text-xl font-medium font-workSans">
               &#8358;
@@ -348,13 +450,17 @@ export default function Checkout() {
           </div>
           <div className="mt-5 flex border-b border-[#7E7E7E] pt-3 pb-1 justify-between items-center">
             <div className="text-[#7E7E7E] text-[20px] font-medium font-workSans">
-              Service Fee:
+              Service Fee (15%):
             </div>
             <div className="text-black text-xl font-medium font-workSans">
               &#8358;
               {AddCommasToNumber(serviceCharge)}
             </div>
           </div>
+          <p className="mt-2 text-xs text-gray-500">
+            Service fee and {isExportOrder ? "shipping fee" : "delivery fee"}{" "}
+            are charged separately.
+          </p>
           <div className="mt-5 flex  pt-3 pb-1 justify-between items-center">
             <div className="text-[#7E7E7E] text-[20px] font-medium font-workSans">
               Total:

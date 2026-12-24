@@ -45,7 +45,7 @@ export function FooterWithSitemap() {
 
   return (
     <footer className="w-full bg-mainGreen text-white">
-      <div className="mx-auto w-full max-w-7xl px-8 py-16">
+      <div className="site-container py-16">
         {/* Top section: Logo + Nav columns + Newsletter */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 pb-12 border-b border-white/20">
           {/* Logo & tagline */}

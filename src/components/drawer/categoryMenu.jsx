@@ -1,33 +1,10 @@
-import { useState, useEffect } from "react";
-import axiosClient from "../../lib/axiosClient";
 import { FiCheck } from "react-icons/fi";
 
 export default function CategoryMenu({
+  categories = ["All"],
   selectedCategories,
   handleCategoryToggle,
-  onCategoriesLoaded,
 }) {
-  const [categories, setCategories] = useState(["All"]);
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await axiosClient.get("category/get");
-        const fetchedCategories = response.data.agriculturalCategories.map(
-          (category) => category.category,
-        );
-        const updatedCategories = ["All", ...fetchedCategories];
-        setCategories(updatedCategories);
-        onCategoriesLoaded?.(updatedCategories);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-
-    fetchCategories();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <div className="hidden md:block mr-4 bg-white w-full md:w-[25%] sticky top-28 h-full overflow-x-auto p-4 rounded-lg">
       <h3 className="mb-4 font-bold">Categories</h3>

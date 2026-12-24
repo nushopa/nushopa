@@ -6,14 +6,14 @@ import ProgressBar from "./component/ProgressBar";
 import { useGetAdvertsQuery } from "../../services/api";
 
 // Shape and corners of the banner
-const BOX = "relative w-full aspect-[WIDTH/HEIGHT] overflow-hidden rounded-3xl";
+const BOX = "relative w-8xl aspect-[WIDTH/HEIGHT] overflow-hidden rounded-3xl";
 
 // Makes whatever AdsBanner renders fill its box
 const FILL =
   "[&>*]:block [&>*]:w-full [&>*]:h-full [&_img]:w-full [&_img]:h-full [&_img]:object-cover";
 
 const AdsWrapper = ({ children }) => (
-  <div className="w-full px-4 lg:px-[3.8%]">{children}</div>
+  <div className="w-full">{children}</div>
 );
 
 const LandingAds = ({ autoPlayInterval = 4000, className = "" }) => {

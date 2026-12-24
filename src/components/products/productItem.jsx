@@ -11,6 +11,7 @@ import ProductImage from "../atoms/productImage";
 import AddToCartIcon from "./AddToCartIcon";
 import ProductPrice from "./ProductPrice";
 import useProductCardCart from "../../lib/hooks/useProductCardCart";
+import { BuildingStorefrontIcon, MapPinIcon } from "@heroicons/react/24/outline";
 
 export default function ProductItem({
   product_price,
@@ -21,6 +22,8 @@ export default function ProductItem({
   is_disabled,
   productNameMaxLength,
   product_name,
+  vendor_name,
+  vendor_location,
   _id,
   carter,
 }) {
@@ -92,6 +95,32 @@ export default function ProductItem({
             {product_name}
           </Typography>
         </Link>
+
+        {(vendor_name || vendor_location) && (
+          <div className="mt-1 space-y-0.5 text-xs text-gray-600">
+            {vendor_name && (
+              <p className="flex items-center gap-1" title={vendor_name}>
+                <BuildingStorefrontIcon
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{vendor_name}</span>
+              </p>
+            )}
+            {vendor_location && (
+              <p
+                className="flex items-center gap-1 text-gray-500"
+                title={vendor_location}
+              >
+                <MapPinIcon
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{vendor_location}</span>
+              </p>
+            )}
+          </div>
+        )}
 
         {out_of_stock && (
           <Typography variant="small" className="mt-0.5 font-semibold text-red-600">

@@ -15,15 +15,32 @@ import { scrollToTop } from "../../lib/util/scrollUp";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import LandingAds from "../../components/ads/LandingAds";
 import CategoryMenu from "../../components/drawer/categoryMenu";
+import DepartmentBar from "../../components/departments/DepartmentBar";
+import { useDepartments } from "../../lib/hooks/useDepartments";
 import { useProductSearch } from "../../lib/hooks/useProductSearch";
 
 const PAGE_SIZE = 20;
+
+const buildProductUrl = (selectedCategories, page, department) => {
+  const departmentParam = department
+    ? `&department=${encodeURIComponent(department)}`
+    : "";
+  if (selectedCategories.includes("All")) {
+    return `product?page=${page}&limit=20${departmentParam}`;
+  }
+  const categoryQueryParam = selectedCategories
+    .map((category) => `q=${category.replace(/\s/g, "%20")}`)
+    .join("&");
+  return `product?${categoryQueryParam}&page=${page}&limit=20${departmentParam}`;
+};
 
 const Loader = () => {
   return <span className="loader"></span>;
 };
 
 const Store = () => {
+  const { departments, loading: departmentsLoading } = useDepartments();
+  const [selectedDepartment, setSelectedDepartment] = useState("");
   const [selectedCategories, setSelectedCategories] = useState(["All"]);
   const [categories, setCategories] = useState(["All"]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +66,33 @@ const Store = () => {
     [location.search],
   );
 
-  // Searches the WHOLE catalogue, not just the 20 products on this page.
+  // Pick the default department (Groceries, else the first live one) once the
+  // list arrives. With no departments (pre-migration) we fall back to the
+  // backend default by sending no department param.
+  const noDepartments = !departmentsLoading && departments.length === 0;
+  const deptReady = noDepartments || Boolean(selectedDepartment);
+
+  useEffect(() => {
+    if (departmentsLoading || departments.length === 0 || selectedDepartment)
+      return;
+    const first =
+      departments.find((department) => department.slug === "groceries") ??
+      departments[0];
+    setSelectedDepartment(first.slug);
+  }, [departments, departmentsLoading, selectedDepartment]);
+
+  const handleDepartmentSelect = (slug) => {
+    if (slug === selectedDepartment) return;
+    setSelectedDepartment(slug);
+    setSelectedCategories(["All"]);
+    setCategories(["All"]);
+    setCurrentPage(1);
+    closeDrawer();
+    scrollToTop();
+  };
+
+  // Searches the WHOLE catalogue of the selected department, not just the 20
+  // products on this page.
   const {
     results: searchResults,
     loading: searchLoading,
@@ -57,25 +100,23 @@ const Store = () => {
     fuzzy: searchFuzzy,
     isSearching,
     retry: retrySearch,
-  } = useProductSearch(searchQuery, { debounceMs: 0 });
-
-  const getApiUrl = (selectedCategories, page) => {
-    if (selectedCategories.includes("All")) {
-      return `product?page=${page}&limit=20`;
-    } else {
-      const categoryQueryParam = selectedCategories
-        .map((category) => `q=${category.replace(/\s/g, "%20")}`)
-        .join("&");
-      return `product?${categoryQueryParam}&page=${page}&limit=20`;
-    }
-  };
+  } = useProductSearch(searchQuery, {
+    debounceMs: 0,
+    department: selectedDepartment,
+    enabled: deptReady,
+  });
 
   const fetchDataAndSetState = useCallback(
     async (page = currentPage) => {
+      if (!deptReady) return;
       const requestId = ++latestRequest.current;
       setLoading(true);
       setError(false);
-      const apiUrl = getApiUrl(selectedCategories, page);
+      const apiUrl = buildProductUrl(
+        selectedCategories,
+        page,
+        selectedDepartment,
+      );
       try {
         const response = await axiosClient.get(apiUrl, { timeout: 8000 });
         if (requestId !== latestRequest.current) return;
@@ -94,33 +135,51 @@ const Store = () => {
         }, 400);
       }
     },
-    [currentPage, selectedCategories],
+    [
+      currentPage,
+      selectedCategories,
+      selectedDepartment,
+      deptReady,
+    ],
   );
 
   useEffect(() => {
+    if (!deptReady) return undefined;
+    let cancelled = false;
     const fetchCategories = async () => {
       try {
-        const response = await axiosClient.get("category/get");
+        const response = await axiosClient.get("category/get", {
+          params: selectedDepartment
+            ? { department: selectedDepartment }
+            : {},
+        });
+        if (cancelled) return;
         const fetchedCategories = (response.data?.agriculturalCategories ?? [])
           .map((category) => category?.category)
           .filter(Boolean);
         setCategories(["All", ...fetchedCategories]);
       } catch (error) {
-        console.error("Error fetching categories:", error);
+        if (!cancelled) {
+          console.error("Error fetching categories:", error);
+          setCategories(["All"]);
+        }
       }
     };
 
     fetchCategories();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDepartment, deptReady]);
 
-  // Runs on mount and whenever the page or category changes
-  // (fetchDataAndSetState depends on both).
+  // Runs on mount and whenever the page, category or department changes
+  // (fetchDataAndSetState depends on all of them).
   // While a search is active the results come from the full catalogue, so the
   // per-page fetch is skipped (and runs again as soon as the search clears).
   useEffect(() => {
-    if (searchQuery) return;
+    if (searchQuery || !deptReady) return;
     fetchDataAndSetState();
-  }, [fetchDataAndSetState, searchQuery]);
+  }, [fetchDataAndSetState, searchQuery, deptReady]);
 
   // A new search always starts on page 1 and searches every category.
   useEffect(() => {
@@ -181,7 +240,7 @@ const Store = () => {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout searchDepartment={selectedDepartment}>
       <Helmet>
         <title>Nushopa | Our Store</title>
         <meta
@@ -189,6 +248,13 @@ const Store = () => {
           content="Welcome to Nushopa's store - your ultimate hub for farm-fresh, locally-sourced produce brought straight to you."
         />
       </Helmet>
+
+      <DepartmentBar
+        departments={departments}
+        selectedSlug={selectedDepartment}
+        onSelect={handleDepartmentSelect}
+        className="mb-3"
+      />
 
       <LandingAds className="h-full w-full" />
 
@@ -220,9 +286,9 @@ const Store = () => {
         />
 
         <CategoryMenu
+          categories={categories}
           selectedCategories={selectedCategories}
           handleCategoryToggle={handleCategoryToggle}
-          onCategoriesLoaded={setCategories}
         />
 
         {isLoading && <Loader />}

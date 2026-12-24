@@ -13,9 +13,10 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
 
     return (
-      <main className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#f4f4f4] px-5 text-center">
         <h1 className="text-2xl font-semibold text-mainGreen">
           This page could not load
         </h1>

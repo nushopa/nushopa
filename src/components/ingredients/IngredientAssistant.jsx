@@ -1,15 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { PaperAirplaneIcon, SparklesIcon } from "@heroicons/react/24/solid";
+import { PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { useAskIngredientAssistantMutation } from "../../services/api";
 import { useAddAssistantItemsToCartMutation } from "../../services/cart";
 import useStoreStatus from "../../lib/hooks/useStoreStatus";
+import { useDepartments } from "../../lib/hooks/useDepartments";
 import { naira } from "./helpers";
+import AnnaLogo from "../../assets/anna-logo.png";
+
+const AnnaAvatar = ({ className = "h-7 w-7" }) => (
+  <span
+    className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-sm ${className}`}
+  >
+    <img src={AnnaLogo} alt="" className="h-full w-full object-contain" />
+  </span>
+);
 
 const STORAGE_KEY = "nushopa:ingredient-chat";
 const MAX_INPUT = 500;
-const IDEAS = ["Jollof rice for 4", "Egusi soup", "A quick breakfast for 2", "Pepper soup"];
+const COOKING_IDEAS = ["Jollof rice for 4", "Egusi soup", "A quick breakfast for 2"];
 
 // sessionStorage can throw (private mode) - never let that break the page.
 const load = () => {
@@ -82,12 +92,21 @@ function Proposal({ proposal, active, onContinue, busy, storeOpen }) {
   );
 }
 
-/** Chat with the cooking assistant. Lives on the ingredients page. */
+/** Chat with Anna, the cooking assistant. Lives on the ingredients page. */
 export default function IngredientAssistant({ className = "" }) {
   const navigate = useNavigate();
   const { isOpen: storeOpen } = useStoreStatus();
+  const { departments } = useDepartments();
   const [ask, { isLoading: thinking }] = useAskIngredientAssistantMutation();
   const [addItems, { isLoading: adding }] = useAddAssistantItemsToCartMutation();
+
+  const ideas = [
+    ...COOKING_IDEAS,
+    "What departments do you have?",
+    ...departments
+      .slice(0, 4)
+      .map((department) => `What do you sell in ${department.name}?`),
+  ];
 
   const [messages, setMessages] = useState(load); // [{ role, content, proposal? }]
   const [input, setInput] = useState("");
@@ -116,7 +135,7 @@ export default function IngredientAssistant({ className = "" }) {
         { role: "assistant", content: res.reply, proposal: res.proposal || undefined },
       ]);
     } catch (err) {
-      toast.error(err?.data?.message || "The assistant couldn't answer. Please try again.");
+      toast.error(err?.data?.message || "Anna couldn't answer. Please try again.");
       // Let them retry the same message.
       setMessages(messages);
       setInput(content);
@@ -145,15 +164,15 @@ export default function IngredientAssistant({ className = "" }) {
 
   return (
     <section
-      aria-label="Cooking assistant"
+      aria-label="Chat with Anna, your AI cooking assistant"
       className={`flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ${className}`}
     >
       <header className="flex items-center justify-between gap-3 bg-mainGreen px-4 py-3 text-white">
-        <div className="flex items-center gap-2">
-          <SparklesIcon className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <AnnaAvatar className="h-9 w-9" />
           <div>
-            <h2 className="text-sm font-semibold leading-tight">Cooking assistant</h2>
-            <p className="text-xs text-green-100">Tell me what you want to cook</p>
+            <h2 className="text-sm font-semibold leading-tight">Anna</h2>
+            <p className="text-xs text-green-100">Your AI cooking &amp; shopping assistant</p>
           </div>
         </div>
         {messages.length > 0 && (
@@ -173,15 +192,18 @@ export default function IngredientAssistant({ className = "" }) {
         aria-live="polite"
         className="flex-1 space-y-3 overflow-y-auto bg-[#F3F6F1] p-4"
       >
-        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-gray-800 shadow-sm">
-          Hi! Tell me a dish or a craving and I&apos;ll put together an ingredient list from
-          what&apos;s in our store. When you like it, press Continue and it goes straight to your
-          cart.
+        <div className="flex items-start gap-2">
+          <AnnaAvatar />
+          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-gray-800 shadow-sm">
+            Hi, I&apos;m Anna! Ask me what to cook and I&apos;ll put together an ingredient list
+            from what&apos;s in our store — or ask me anything about any of our departments. Press
+            Continue on a list and it goes straight to your cart.
+          </div>
         </div>
 
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2">
-            {IDEAS.map((idea) => (
+            {ideas.map((idea) => (
               <button
                 key={idea}
                 type="button"
@@ -203,32 +225,38 @@ export default function IngredientAssistant({ className = "" }) {
               </p>
             </div>
           ) : (
-            <div key={i} className="max-w-[92%]">
-              <p className="whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-gray-800 shadow-sm">
-                {m.content}
-              </p>
-              {m.proposal && (
-                <Proposal
-                  proposal={m.proposal}
-                  active={i === lastProposalIndex}
-                  onContinue={handleContinue}
-                  busy={adding}
-                  storeOpen={storeOpen}
-                />
-              )}
+            <div key={i} className="flex items-start gap-2">
+              <AnnaAvatar />
+              <div className="max-w-[92%] min-w-0">
+                <p className="whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-gray-800 shadow-sm">
+                  {m.content}
+                </p>
+                {m.proposal && (
+                  <Proposal
+                    proposal={m.proposal}
+                    active={i === lastProposalIndex}
+                    onContinue={handleContinue}
+                    busy={adding}
+                    storeOpen={storeOpen}
+                  />
+                )}
+              </div>
             </div>
           ),
         )}
 
         {thinking && (
-          <div className="inline-flex gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm" aria-label="Assistant is typing">
-            {[0, 150, 300].map((d) => (
-              <span
-                key={d}
-                className="h-2 w-2 animate-bounce rounded-full bg-gray-400"
-                style={{ animationDelay: `${d}ms` }}
-              />
-            ))}
+          <div className="flex items-start gap-2">
+            <AnnaAvatar />
+            <div className="inline-flex gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm" aria-label="Anna is typing">
+              {[0, 150, 300].map((d) => (
+                <span
+                  key={d}
+                  className="h-2 w-2 animate-bounce rounded-full bg-gray-400"
+                  style={{ animationDelay: `${d}ms` }}
+                />
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -245,8 +273,8 @@ export default function IngredientAssistant({ className = "" }) {
           value={input}
           maxLength={MAX_INPUT}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="e.g. Egusi soup for 6 people"
-          aria-label="Message the cooking assistant"
+          placeholder="Ask Anna about a dish or a department…"
+          aria-label="Message Anna"
           className="h-11 min-w-0 flex-1 rounded-full border border-gray-300 px-4 text-sm outline-none focus:border-mainGreen"
         />
         <button
