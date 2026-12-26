@@ -27,6 +27,20 @@ export const userApi = createApi({
     loginUser: builder.mutation({
       query: (data) => ({ url: "login", method: "POST", body: data }),
     }),
+    requestPhoneOtp: builder.mutation({
+      query: (data) => ({
+        url: "auth/phone-login/request-otp",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    verifyPhoneOtp: builder.mutation({
+      query: (data) => ({
+        url: "auth/phone-login/verify-otp",
+        method: "POST",
+        body: data,
+      }),
+    }),
     forgottenPassword: builder.mutation({
       query: (data) => ({
         url: "customers/forget",
@@ -160,6 +174,8 @@ export const {
   useSetReferralPhoneMutation,
   useClaimReferralRewardMutation,
   useLoginUserMutation,
+  useRequestPhoneOtpMutation,
+  useVerifyPhoneOtpMutation,
   useCreateUserMutation,
   useCheckoutMutation,
   useAddressBookQuery,

@@ -4,6 +4,8 @@ import { handleUnauthorized } from "./sessionGuard";
 // 401s from these are about credentials/OTPs, not an ended session.
 const AUTH_FLOW_ENDPOINTS = new Set([
   "loginUser",
+  "requestPhoneOtp",
+  "verifyPhoneOtp",
   "logoutUser",
   "createUser",
   "verifyRegistrationOTP",
