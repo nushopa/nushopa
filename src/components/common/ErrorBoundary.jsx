@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { reportErrorBoundary } from "../../lib/errorReporter.js";
 
 export default class ErrorBoundary extends Component {
   state = { hasError: false };
@@ -9,6 +10,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error("Nushopa page render failed:", error, info?.componentStack);
+    reportErrorBoundary(error, info);
   }
 
   render() {

@@ -10,6 +10,9 @@ import CookieBanner from "./components/cookieBanner/CookieBanner.jsx";
 import AnalyticsConsent from "./components/analytics/AnalyticsConsent.jsx";
 import AppBootLoader from "./components/common/AppBootLoader.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import { installErrorReporter } from "./lib/errorReporter.js";
+
+installErrorReporter();
 
 window.__nushopaBooted = true;
 
