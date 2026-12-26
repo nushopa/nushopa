@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 import Auth from "./component/Auths";
-import { InputField } from "./component/InputField";
+import OtpBoxes from "../../components/atoms/otpInput/OtpBoxes";
 
 const CUSTOMER_ROLE = 2001;
 
@@ -57,6 +57,8 @@ const UserSignIn = () => {
   const [otp, setOtp] = useState("");
   const [resendIn, setResendIn] = useState(0);
   const [phoneError, setPhoneError] = useState("");
+  const [devCode, setDevCode] = useState(null);
+  const [otpDelivery, setOtpDelivery] = useState(null);
 
   const [requestPhoneOtp, { isLoading: isSendingOtp }] =
     useRequestPhoneOtpMutation();
@@ -120,6 +122,8 @@ const UserSignIn = () => {
       setOtpPhone(phoneNumber);
       setOtp("");
       setOtpSent(true);
+      setDevCode(res?.devCode ?? null);
+      setOtpDelivery(res?.delivery ?? null);
       setResendIn(res?.resendAfterSeconds ?? 30);
       toast.success(res?.message || "Verification code sent to your phone.");
     } catch (err) {
@@ -168,6 +172,12 @@ const UserSignIn = () => {
     void requestPhoneCode(built.phoneNumber);
   };
 
+  const otpPrompt = devCode
+    ? "Enter the 6-digit development code below."
+    : otpDelivery === "email"
+      ? "Enter the 6-digit verification code we sent to your email."
+      : `Enter the 6-digit verification code we sent to ${otpPhone}.`;
+
   return (
     <Auth
       title="Welcome Back"
@@ -180,27 +190,32 @@ const UserSignIn = () => {
         {otpSent ? (
           <>
             <div className="space-y-4 pt-2">
-              <p className="text-sm text-gray-600">
-                Enter the 6-digit verification code we sent to{" "}
-                <span className="font-semibold text-gray-900">{otpPhone}</span>.
-              </p>
+              <p className="text-sm text-gray-600">{otpPrompt}</p>
 
-              <InputField
-                label="Verification Code"
-                name="otp"
-                type="tel"
-                value={otp}
-                onChange={(e) => {
-                  setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
-                  if (phoneError) setPhoneError("");
-                }}
-                placeholder="123456"
-                maxLength={6}
-                autoComplete="one-time-code"
-                required
-                error={phoneError}
-                className="w-full"
-              />
+              {devCode && (
+                <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">
+                  Development login code:{" "}
+                  <span className="font-semibold">{devCode}</span>
+                </p>
+              )}
+
+              <div className="space-y-2">
+                <label className="block text-start text-sm font-medium text-gray-700">
+                  Verification Code <span className="text-red-500">*</span>
+                </label>
+                <OtpBoxes
+                  value={otp}
+                  onChange={(code) => {
+                    setOtp(code);
+                    if (phoneError) setPhoneError("");
+                  }}
+                  hasError={Boolean(phoneError)}
+                  disabled={isVerifyingOtp}
+                />
+                {phoneError && (
+                  <p className="text-center text-sm text-red-600">{phoneError}</p>
+                )}
+              </div>
 
               <div className="flex items-center justify-between gap-3 text-sm">
                 <button
@@ -209,6 +224,8 @@ const UserSignIn = () => {
                     setOtpSent(false);
                     setOtp("");
                     setPhoneError("");
+                    setDevCode(null);
+                    setOtpDelivery(null);
                     setResendIn(0);
                   }}
                   className="text-gray-600 hover:text-gray-900"
