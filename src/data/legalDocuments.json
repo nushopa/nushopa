@@ -1,0 +1,691 @@
+{
+  "lastUpdated": "25 December 2026",
+  "terms": {
+    "title": "Terms & Conditions",
+    "metaTitle": "Terms and Conditions",
+    "path": "/terms-and-conditions",
+    "description": "Read the Nushopa Terms & Conditions covering accounts, marketplace products, local and bulk orders, export shipping, payments, refunds, Anna AI assistant, referrals, and acceptable use.",
+    "intro": [
+      "Welcome to Nushopa. These Terms & Conditions ('Terms') govern your access to and use of the Nushopa website, mobile app, and related services (together, the 'Services'). Nushopa is an online marketplace for groceries and other everyday products, operated by New Usual Limited ('Nushopa', 'we', 'us', or 'our').",
+      "By creating an account, browsing, or placing an order, you agree to these Terms and our Privacy Policy. If you do not agree, please do not use the Services."
+    ],
+    "sections": [
+      {
+        "id": "about-these-terms",
+        "title": "About These Terms",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "These Terms form a binding agreement between you and Nushopa. They apply to customers and to market representatives, distributors, vendors, and delivery drivers who use Nushopa's account or partner tools. Some features may have additional rules - for example promotions, referrals, bulk or export orders, or partner onboarding - which form part of these Terms."
+          },
+          {
+            "type": "p",
+            "text": "We may update these Terms from time to time. We will post the updated Terms with a new 'Last updated' date and, where changes are material, notify you through the Services or by email. Your continued use after the effective date means you accept the updated Terms."
+          }
+        ]
+      },
+      {
+        "id": "eligibility-accounts",
+        "title": "Eligibility & Accounts",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "You must be at least 18 years old, or the age of majority where you live, to create an account or place an order. If you use the Services on behalf of a business, you confirm that you are authorised to do so.",
+              "You must provide accurate, complete, and current information and keep it up to date.",
+              "You are responsible for keeping your login credentials and device secure and for all activity under your account. Tell us immediately if you suspect unauthorised access.",
+              "We may refuse, suspend, or close accounts, or restrict access, where we reasonably believe there is fraud, abuse, a safety risk, or a breach of these Terms or the law.",
+              "Distributor, market representative, vendor, and driver accounts are subject to approval and may require identity and business verification."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "marketplace",
+        "title": "The Nushopa Marketplace",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Nushopa brings together multiple departments and products in one store. Some products are sold by Nushopa, and others may be offered by independent vendors or supplied through partner branches. Where a vendor's name or location is shown, that information is provided for transparency."
+          },
+          {
+            "type": "p",
+            "text": "Product listings, descriptions, images, prices, and availability may come from our catalogue or from vendors. While we work to keep information accurate, we do not warrant that descriptions, images, weights, or other details are free from error. Packaging and appearance may vary from the pictures shown. We may correct errors and update information without notice."
+          },
+          {
+            "type": "p",
+            "text": "Where a product is fulfilled by a vendor or partner, that party may be responsible for preparing, packing, or supplying the product, while Nushopa coordinates the order and customer experience. These Terms do not affect any rights you may have against a manufacturer or vendor under applicable law."
+          }
+        ]
+      },
+      {
+        "id": "orders",
+        "title": "Orders & Order Acceptance",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "When you place an order, you make an offer to buy the products in your cart at the price shown, plus applicable delivery or shipping fees, service fees, taxes, or duties. All amounts are shown before you pay. Orders are only accepted once payment is confirmed and we issue an order confirmation, except where we tell you otherwise."
+          },
+          {
+            "type": "list",
+            "items": [
+              "We may limit or decline quantities, reject an order, or cancel and refund an order if the product is unavailable, the price or description was clearly wrong, the delivery address is outside our service area, or we suspect fraud or abuse.",
+              "Minimum order values, bulk-order thresholds, service fees, delivery charges, and available payment methods may change from time to time and are shown at checkout.",
+              "You are responsible for checking your cart, delivery address, recipient phone number, and order details before paying. Once an order is submitted, changes may not be possible, especially for perishable goods.",
+              "If we cannot fulfil part of an order, we may contact you to offer a substitution, remove the item, or cancel the affected item and adjust or refund the amount paid."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pricing-payment",
+        "title": "Prices, Payment & Currency",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Prices are displayed in Nigerian Naira (₦) unless we clearly state otherwise. For export orders, prices may be quoted or charged in US Dollars (USD) based on the applicable exchange rate shown at the time of quotation or checkout. Currency conversion, card fees, or bank charges imposed by your bank may apply."
+          },
+          {
+            "type": "p",
+            "text": "Payments are processed by our third-party payment partner, Squad. By paying, you confirm that you are authorised to use the selected payment method. We do not store full card numbers; Squad handles your card and bank details under its own security and privacy practices. We receive payment status, reference, and amount paid to confirm and fulfil your order."
+          },
+          {
+            "type": "p",
+            "text": "If a payment is flagged for review, incomplete, reversed, or fails, your order may be placed on hold or not confirmed. We may contact you for verification. If a payment is received after an order is cancelled, we will refund it."
+          }
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "Delivery & Local Shipping",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Delivery options, fees, and estimated timelines are shown at checkout and may depend on your city, delivery distance, order size, time of day, and product availability. Estimates are not guaranteed delivery times.",
+              "Local deliveries are made to the address you provide during checkout or save in your address book. Please provide accurate directions and a reachable phone number. You may need to provide the one-time delivery code at handover.",
+              "Someone at the delivery address should be available to receive the order during the selected or communicated period. If delivery cannot be completed because no one is available or the address or details are incorrect, we may need to reschedule and charge an additional fee, or cancel and refund the order less costs already incurred.",
+              "Risk in perishable goods passes to you on delivery. Inspect fresh items promptly and report any issues under our Returns section."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bulk-export",
+        "title": "Bulk Orders, Export Orders & International Shipping",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Some orders may be classified as bulk or export based on quantity, value, destination, or the shipping details you enter. Bulk orders may be subject to minimum quantities, lead times, separate pricing, or confirmation before they are fulfilled."
+          },
+          {
+            "type": "p",
+            "text": "Export orders are shipped outside Nigeria. The final shipping charge depends on the destination country and the total shipping weight of your order, as shown in the quote or checkout screen before payment. You are responsible for providing a complete, accurate international address and contact details."
+          },
+          {
+            "type": "list",
+            "items": [
+              "International shipping timelines are estimates and may be affected by customs clearance, carrier delays, public holidays, weather, or import procedures.",
+              "Unless we expressly state otherwise, any customs duties, import taxes, brokerage fees, VAT, levies, or permits required by the destination country are your responsibility and are not included in the order total.",
+              "You must ensure that the products you order are permitted to be imported into the destination country. We are not responsible for delays, seizures, or destruction by customs where products are restricted or prohibited.",
+              "Perishable goods shipped internationally may be subject to longer transit times and customs inspection. We may restrict which products are available for export to particular countries.",
+              "Export orders are not eligible for fast delivery unless we expressly confirm otherwise."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cancellations-returns",
+        "title": "Cancellations, Returns & Refunds",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You may request to cancel an order before it is dispatched by contacting support as soon as possible. Once an order is being prepared, packed, or dispatched, cancellation may not be possible, especially for fresh or perishable items and custom or bulk orders."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Because many Nushopa products are fresh or perishable, we generally do not accept returns for change of mind. This does not affect your statutory rights.",
+              "If an order arrives damaged, spoiled, expired, incorrect, or missing an item, please contact support through the app or website support form or at support@nushopa.com as soon as possible and, where possible, within 24 hours of delivery, with your order number, a description, and photos.",
+              "If we accept a return, we may ask you to keep or dispose of the item safely. We may collect the item, arrange a replacement, or refund the affected item.",
+              "Approved refunds are issued to the original payment method through Squad, or as store credit where you agree. Refund timing depends on your bank or payment provider.",
+              "We may refuse a return or refund where there is no fault, where the claim is fraudulent or abusive, or where the issue results from misuse, improper storage after delivery, or a missed delivery checkpoint caused by incorrect customer details."
+            ]
+          },
+          {
+            "type": "notice",
+            "text": "If you have a problem with an order, contact us first. We will always try to put things right promptly and fairly."
+          }
+        ]
+      },
+      {
+        "id": "anna-assistant",
+        "title": "AI Shopping & Cooking Assistant (Anna)",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Nushopa may offer an AI-powered shopping and cooking assistant called Anna. Anna can suggest recipe ideas, build ingredient lists from products available in the store, answer questions about departments, and help you add a suggested list to your cart. Anna is provided for convenience and general information only."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Anna's suggestions are generated automatically and may be incomplete, inaccurate, or unsuitable for your circumstances. Always check product labels, ingredients, allergens, and packaging before using or consuming any product.",
+              "Anna does not provide medical, nutritional, dietary, or allergy advice. If you have a health condition, allergy, or special dietary need, consult a qualified professional and verify the product information yourself.",
+              "Prices, stock, and availability may change between when Anna suggests a list and when you check out. You are responsible for reviewing your cart and confirming the final order before paying.",
+              "Do not include sensitive personal, financial, or confidential information in your messages to Anna. Use of Anna is also subject to our Privacy Policy."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "promotions-referrals",
+        "title": "Promotions, Referrals & Rewards",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "From time to time, we may offer promotions, referral codes, discounts, rewards, or credits. These are subject to the specific terms shown with the offer, as well as these Terms."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Referral rewards may depend on the referred person creating a valid account, placing a qualifying first order, and meeting any stated conditions. Rewards may be fulfilled by Nushopa or a third-party partner and may require a phone number or other details to redeem.",
+              "Promotional codes and rewards have no cash value unless required by law, cannot be combined unless stated, and may expire or be withdrawn.",
+              "We may withhold or cancel a reward or promotion, or close related accounts, if we detect multiple accounts, fake accounts, self-referral, manipulation, abuse, or fraud.",
+              "Advertisements, banners, and pop-ups may promote Nushopa or third-party products. Third-party promotions are subject to the advertiser's terms."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "user-content",
+        "title": "Reviews, Stories & User Content",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You may be able to submit reviews, ratings, recipes, stories, photos, comments, or other content through the Services. You are responsible for the content you submit and confirm that you have the right to share it."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Your content must be accurate, lawful, and not misleading, defamatory, obscene, hateful, infringing, or harmful.",
+              "You grant Nushopa a non-exclusive, royalty-free, worldwide licence to host, display, reproduce, edit for formatting, and use your content in connection with the Services and Nushopa marketing. You keep ownership of your content.",
+              "We may moderate, edit, remove, or refuse to publish content that breaches these Terms or that we reasonably consider inappropriate, and we may disclose content to law enforcement where required by law.",
+              "Reviews should reflect genuine experiences with the product or order. We may remove fake, incentivised, or abusive reviews."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "acceptable-use",
+        "title": "Acceptable Use",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You agree not to:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Use the Services for any unlawful, fraudulent, or harmful purpose;",
+              "Attempt to gain unauthorised access to accounts, systems, or data, or interfere with the security or operation of the Services;",
+              "Scrape, copy, harvest, or resell our content, prices, images, product data, or user data without written permission;",
+              "Use bots, automated scripts, or other tools to place orders, bypass access controls, or abuse promotions;",
+              "Impersonate another person or provide false identity, contact, or delivery information;",
+              "Send spam, malware, or abusive communications through the Services or support channels; or",
+              "Reverse engineer, copy, or misuse any part of the Services except as permitted by law."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "intellectual-property",
+        "title": "Intellectual Property",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Services, including the Nushopa name and logos, website and app design, software, text, graphics, product photographs, icons, and other content (excluding your user content and third-party material), are owned by or licensed to Nushopa and protected by applicable intellectual property laws. You may use the Services only for their intended purpose. You may not use, reproduce, modify, distribute, or create derivative works from our content without our prior written consent, except as expressly permitted by law."
+          }
+        ]
+      },
+      {
+        "id": "third-party-services",
+        "title": "Third-Party Services & Links",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Services may include third-party features, links, login options, payment methods, advertisements, chat widgets, app stores, or shipping and carrier services. For example, you may sign in with Google or Apple, pay through Squad, or contact us through a third-party chat widget. Your use of third-party services is governed by that third party's terms and privacy policy, and we are not responsible for their content, availability, or practices."
+          },
+          {
+            "type": "p",
+            "text": "Nothing in these Terms makes a third party a partner, agent, or employee of Nushopa beyond the specific service they provide."
+          }
+        ]
+      },
+      {
+        "id": "disclaimers",
+        "title": "Disclaimers",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We provide the Services on an 'as available' basis and will use reasonable care and skill in providing them. To the extent permitted by law, we do not guarantee that the Services will always be uninterrupted, error-free, secure, or available; that product information, images, prices, or stock will always be accurate or current; or that any delivery or shipping estimate will be met."
+          },
+          {
+            "type": "p",
+            "text": "Food products are subject to natural variation. Please check labels, allergens, storage instructions, and expiry information before use. Any cooking instructions, recipe suggestions, or assistant responses are for guidance only. Nothing in these Terms limits any rights you have under applicable consumer protection or data protection laws that cannot be limited or excluded."
+          }
+        ]
+      },
+      {
+        "id": "limitation-liability",
+        "title": "Limitation of Liability",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "To the maximum extent permitted by applicable law, Nushopa, its directors, officers, employees, and agents will not be liable for indirect, incidental, special, consequential, or punitive loss, or for loss of profit, revenue, data, goodwill, or opportunity arising from or related to your use of the Services."
+          },
+          {
+            "type": "p",
+            "text": "Subject to the paragraph below, our total liability to you for any claim arising from an order will not exceed the total amount you paid for the affected order. We do not exclude or limit liability for death or personal injury caused by our negligence, fraud or fraudulent misrepresentation, or any other liability that cannot lawfully be excluded or limited."
+          }
+        ]
+      },
+      {
+        "id": "indemnity",
+        "title": "Indemnity",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "To the extent permitted by law, you agree to indemnify and hold harmless Nushopa and its affiliates from claims, losses, liabilities, and expenses arising out of your breach of these Terms, your misuse of the Services, your user content, or your violation of any law or third-party right. This does not apply to claims caused by our own negligence or breach of these Terms."
+          }
+        ]
+      },
+      {
+        "id": "termination",
+        "title": "Suspension, Termination & Account Deletion",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We may suspend, restrict, or terminate your access to the Services if you breach these Terms, if required by law, or if we reasonably believe your account poses a risk to Nushopa, other users, vendors, or the public. Where reasonable, we will tell you why."
+          },
+          {
+            "type": "p",
+            "text": "You may stop using the Services at any time. You can delete your account in the mobile app under Profile > Personal Info > Delete, or by contacting support@nushopa.com. When your account is deleted, your customer profile is deleted and your active session is revoked. We may retain certain records as required or permitted by law, for example order records for accounting, tax, fraud prevention, and dispute resolution. Deleting your account does not affect orders already in progress or rights and obligations that arose before deletion."
+          }
+        ]
+      },
+      {
+        "id": "governing-law",
+        "title": "Governing Law & Disputes",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "These Terms are governed by the laws of the Federal Republic of Nigeria. The courts of Lagos State, Nigeria, have non-exclusive jurisdiction over disputes arising from these Terms or the Services, except that you may also bring a claim in the courts of your country of residence where consumer law gives you that right."
+          },
+          {
+            "type": "p",
+            "text": "Before starting legal proceedings, we encourage you to contact us so that we can try to resolve the issue quickly and in good faith. Nothing in this section prevents you from contacting a regulator or exercising any statutory consumer rights."
+          }
+        ]
+      },
+      {
+        "id": "contact-us",
+        "title": "Contact Us",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Questions about these Terms or your order? Contact Nushopa:"
+          },
+          {
+            "type": "link",
+            "prefix": "Customer support: ",
+            "text": "support@nushopa.com",
+            "href": "mailto:support@nushopa.com"
+          },
+          {
+            "type": "link",
+            "prefix": "General enquiries: ",
+            "text": "info@nushopa.com",
+            "href": "mailto:info@nushopa.com"
+          },
+          {
+            "type": "link",
+            "prefix": "Privacy requests: ",
+            "text": "privacy@nushopa.com",
+            "href": "mailto:privacy@nushopa.com"
+          },
+          {
+            "type": "p",
+            "text": "Phone: +234-805-224-4488 or +234-703-724-8125"
+          },
+          {
+            "type": "p",
+            "text": "Office: 14B, King Ologunkutere Street, Parkview Estate, Ikoyi, Lagos Island, Nigeria."
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "metaTitle": "Privacy Policy",
+    "path": "/privacy-policy",
+    "description": "Learn how Nushopa collects, uses, shares, and protects personal information across the website and mobile app, including payments, delivery, Anna AI assistant, analytics, and your privacy rights.",
+    "intro": [
+      "Protecting your privacy is important to us. This Privacy Policy explains how Nushopa ('Nushopa', 'we', 'us', or 'our') collects, uses, shares, and protects personal information when you use the Nushopa website, mobile app, and related services (the 'Services').",
+      "Nushopa is an online marketplace operated by New Usual Limited. By using the Services, you acknowledge the practices described in this Privacy Policy. Where the law requires consent, we will ask for it separately."
+    ],
+    "sections": [
+      {
+        "id": "info-we-collect",
+        "title": "Personal Information We Collect",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We collect information you give us, information created when you use the Services, and information from third parties you choose to use."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Account and contact information - first and last name, email address, phone number, password (stored in hashed form), account type, and profile details.",
+              "Identity and verification information - for distributors, market representatives, vendors, or drivers, we may collect city, address, state, ID type, date of birth, proof-of-identity images, and account status or review information.",
+              "Order and payment information - products ordered, quantities, prices, order type (local, bulk, or export), delivery or shipping address, recipient name and phone number, delivery directions, one-time delivery codes, order status, amount paid, currency, payment reference, shipping weight, and destination country.",
+              "Delivery and location information - addresses saved in your address book and, with your permission, your device's location to detect or pin your delivery location, together with approximate address details returned by location services. You can deny or turn off location permission in your device settings and enter an address manually.",
+              "AI assistant information - messages you send to Anna, including questions, dish ideas, quantities, and recent conversation history (currently up to 12 messages per request), and the responses or products suggested.",
+              "Communications and support information - messages sent to support or through contact forms, emails, live chat on the website, and reviews, ratings, stories, or other content you submit.",
+              "Device, usage, and technical information - IP address, device type, operating system, app version, runtime or update version, device identifiers, push notification tokens, browser or app user agent, timestamps, crash and security logs, and interactions with the Services.",
+              "Cookies, local storage, and consent data - authentication session tokens, saved cart and address caches, app preferences, a locally generated device identifier, and analytics or marketing consent choices with timestamp and version."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "info-by-account-type",
+        "title": "Information by Account Type",
+        "blocks": [
+          { "type": "subheading", "text": "Customers" },
+          {
+            "type": "p",
+            "text": "We collect the account, order, delivery, and usage information described above so that you can browse products, place orders, track deliveries, use Anna, and receive order updates."
+          },
+          { "type": "subheading", "text": "Market representatives, distributors, vendors, and drivers" },
+          {
+            "type": "p",
+            "text": "In addition to standard account details, we collect identity and business verification information (such as ID type, date of birth, proof of identity, address, and branch details) to review and approve partner accounts, assign orders, and support delivery or fulfilment. This information is reviewed by our team before an account is approved."
+          },
+          { "type": "subheading", "text": "Vendors and partner branches" },
+          {
+            "type": "p",
+            "text": "Where a product is offered by an independent vendor or branch, we process the business contact, branch, location, and product information needed to list products, route orders, and coordinate fulfilment. Vendor names and locations shown on product pages are business information."
+          }
+        ]
+      },
+      {
+        "id": "how-we-use-info",
+        "title": "How We Use Information",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Create and manage your account and verify identity where required.",
+              "Provide the marketplace - display departments and products, maintain your cart, classify local, bulk, or export orders, calculate delivery or destination-based shipping charges, and match orders to vendors, branches, distributors, or drivers.",
+              "Process payments through Squad, confirm payment status, and review payments that do not match the order total.",
+              "Fulfil and deliver orders, including sending transactional messages such as order confirmations, status updates, delivery codes, and assignment notices by email, push notification, and in-app alert.",
+              "Provide Anna - send your message and recent conversation context, together with relevant catalogue or department information, to Google's Gemini API to generate a response and build optional product suggestions.",
+              "Operate referrals, rewards, and promotions, including tracking referral codes, qualifying first orders, and reward eligibility or fulfilment.",
+              "Send marketing messages, newsletters, promotions, and product announcements where you have opted in or where otherwise permitted by law.",
+              "Keep accounts and sessions secure, prevent fraud and abuse, block reuse of sessions after logout or account deletion, and troubleshoot errors.",
+              "Understand aggregate usage trends and improve our products, app, and services.",
+              "Respond to support requests, reviews, and other communications, and comply with legal obligations and enforce our Terms."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "anna-ai-assistant",
+        "title": "Anna AI Assistant & Automated Processing",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "When you use Anna, your message, recent conversation history (up to 12 messages), and relevant store or catalogue information are sent to our backend and to Google's Gemini API to generate a response. Anna can only search our live product catalogue and propose real, in-stock products from it."
+          },
+          {
+            "type": "p",
+            "text": "Anna does not need your name, email address, or payment details, and we ask you not to include sensitive personal, financial, or health information in your messages. Anna conversations are used to provide the feature and are not added to your profile, order history, or marketing profile. We may keep security and error logs of requests for troubleshooting and abuse prevention."
+          },
+          {
+            "type": "p",
+            "text": "Google processes AI requests under its own terms and privacy policy, which may involve processing outside Nigeria. We do not use Anna messages to make automated decisions that have legal or similarly significant effects on you. Suggestions are optional, and you decide whether to add items to your cart."
+          }
+        ]
+      },
+      {
+        "id": "google-sign-in",
+        "title": "Signing In With Google",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "If you sign in with Google, we receive your name, email address, and profile information from Google to create or log you into your account. We never receive your Google password. You can review or revoke Nushopa's access at any time in your Google Account settings."
+          }
+        ]
+      },
+      {
+        "id": "apple-sign-in",
+        "title": "Signing In With Apple",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "If you sign in with Apple, Apple shares your name and a verified email address with us - or, if you choose to hide your email, a private relay address that forwards to you. We never receive your Apple ID password. You can review or revoke Nushopa's access at any time under Settings > Apple ID > Sign in with Apple on your device."
+          }
+        ]
+      },
+      {
+        "id": "payments",
+        "title": "Payments",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Payments are processed by our payment partner, Squad. Your payment details (such as card or bank transfer information) go directly to Squad's secure systems - we do not store your full card number. We receive a payment reference, status, and amount paid to confirm and fulfil your order. For export orders, we may also store the quoted currency, exchange rate, total weight, and destination country needed to price and fulfil shipping."
+          }
+        ]
+      },
+      {
+        "id": "cookies-tokens-consent",
+        "title": "Cookies, Tokens, Consent & Analytics",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "On the web app, we use an essential, secure, httpOnly authentication cookie to keep you signed in; it is required for the app to work. On mobile, equivalent access and refresh tokens are stored in encrypted device storage. We also store some convenience data on your device, such as your saved location, cart cache, preferences, and a device identifier."
+          },
+          {
+            "type": "p",
+            "text": "With your consent, we use Firebase Analytics (Google Analytics for Firebase) to understand how the Services are used, measure performance, and improve features. On mobile, analytics collection is off until you enable it under Settings > Notification > Usage analytics. On web, optional analytics and marketing tools are controlled by the cookie banner, and we record your choice with its date and version."
+          },
+          {
+            "type": "p",
+            "text": "The website also loads a third-party live chat widget provided by Tawk.to, which may set cookies and receive your name and email address when you are signed in and use chat. Promotional pop-ups may use sessionStorage to remember that you dismissed them. These tools are described in our Third-Party Services section."
+          },
+          {
+            "type": "p",
+            "text": "You can change your choices on mobile under Settings > Notification. On web, you can clear this site's cookies and local storage in your browser settings, which will make the cookie banner appear again. You can also contact privacy@nushopa.com for help. You can control cookies through your browser or device settings, although blocking essential cookies may prevent parts of the Services from working."
+          }
+        ]
+      },
+      {
+        "id": "push-notifications",
+        "title": "Push Notifications & Marketing",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Transactional notifications - order confirmations, status updates, delivery codes, and assignment changes. These are part of using the Services and may not be individually switchable.",
+              "Marketing notifications - new products, promotions, and announcements. These are opt-in where required and can be disabled in notification settings.",
+              "Email marketing and newsletters - you can unsubscribe using the link in an email or by contacting us. Service and transactional emails are still sent where needed for your orders and account."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "how-we-share-info",
+        "title": "How We Share Information",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Vendors, branches, distributors, and drivers receive the order contents, delivery address, recipient contact details, and delivery instructions needed to prepare or fulfil an order assigned to them.",
+              "Service providers and processors (payments, image hosting, AI assistant, analytics, email, push delivery, live chat, app updates, hosting, and database services - see the next section) process data on our behalf under contract.",
+              "Shipping and carrier partners receive the name, address, phone number, product weight, and customs information needed to deliver local, bulk, or international orders.",
+              "Legal and safety - we may disclose information if required by law, to respond to valid legal process, or to protect the rights, safety, or property of Nushopa, our users, vendors, or the public.",
+              "Business transfers - if Nushopa is involved in a merger, acquisition, financing, reorganisation, or asset sale, information may transfer as part of that deal, subject to this policy.",
+              "With your direction or consent - for example, when you choose to sign in with Google or Apple or use a third-party chat widget."
+            ]
+          },
+          {
+            "type": "notice",
+            "text": "We do not sell your personal information, and we do not share it with third parties for their own independent marketing."
+          }
+        ]
+      },
+      {
+        "id": "third-party-services",
+        "title": "Third-Party Services & Processors",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Squad - payment processing, payment confirmation, and refunds.",
+              "Google - Gemini API for Anna, Firebase Analytics, Google sign-in, and Firebase Cloud Messaging for web push notifications.",
+              "Apple - Sign in with Apple, App Store distribution, and push notification delivery for iOS devices.",
+              "Cloudinary - hosting images such as product photos, adverts, and partner verification uploads.",
+              "Tawk.to - live chat widget on the website.",
+              "Expo - over-the-air app updates and related update services, which may process device model, app version, runtime version, update channel, IP address, and installation identifiers.",
+              "Email and infrastructure providers - transactional email delivery, cloud hosting, database, storage, monitoring, and customer support tools."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Each provider processes data under its own privacy policy and only receives what it needs to perform its role for us. Some of these providers operate in countries outside Nigeria."
+          }
+        ]
+      },
+      {
+        "id": "data-retention",
+        "title": "Data Retention",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We keep account information for as long as your account is active. When you delete your account, we delete your customer profile and revoke your active session. Some records are kept for longer where needed for accounting, tax, fraud prevention, security, dispute resolution, or legal compliance, including order records, payment references, and shipping details."
+          },
+          {
+            "type": "p",
+            "text": "Verification documents are retained for as long as needed for compliance and fraud prevention. Consent records are kept to demonstrate your choices. Reviews, stories, and other content may remain available unless you ask us to remove them or we delete them under our moderation rules. Anna conversations are not stored as part of your profile; request logs are kept only as needed for security and troubleshooting."
+          },
+          {
+            "type": "p",
+            "text": "When information is no longer needed, we delete or de-identify it. Routine backups may take a limited period to expire or be overwritten."
+          }
+        ]
+      },
+      {
+        "id": "data-security",
+        "title": "Data Security",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We use password hashing, encrypted authentication tokens, secure device storage, secure cookies, access controls, and signature-verified payment webhooks to protect your data. No method of transmission or storage is completely secure, and we cannot guarantee absolute security. If you believe your account or data has been compromised, contact us immediately."
+          }
+        ]
+      },
+      {
+        "id": "your-rights",
+        "title": "Your Rights & Choices",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Depending on where you live, you may have rights under Nigeria's Data Protection Act 2023 and NDPR, the GDPR (if you are in the UK or EEA), or other applicable laws. These may include:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Access and correction - view and update your profile in the app or request a copy of your information.",
+              "Deletion - delete your account in the mobile app under Profile > Personal Info > Delete, or contact us if you cannot access that control.",
+              "Portability - request a copy of information you provided to us in a structured, commonly used format.",
+              "Objection and restriction - ask us to restrict or stop certain processing, including direct marketing.",
+              "Withdraw consent - disable marketing notifications, analytics, or optional consent at any time.",
+              "Complaint - lodge a complaint with the Nigeria Data Protection Commission (NDPC) or your local data protection authority."
+            ]
+          },
+          {
+            "type": "p",
+            "text": "To exercise your rights, email privacy@nushopa.com or contact support@nushopa.com. We may need to verify your identity before acting on a request, and we will respond within the time required by law."
+          }
+        ]
+      },
+      {
+        "id": "childrens-privacy",
+        "title": "Children's Privacy",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The Services are not directed to children under 18 (or the age of majority or minimum age required where you live), and we do not knowingly collect personal information from children. If you believe a child has provided information to us, please contact privacy@nushopa.com so that we can remove it."
+          }
+        ]
+      },
+      {
+        "id": "international-transfers",
+        "title": "International Data Transfers",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We are based in Nigeria and may process your information in Nigeria and in other countries where we or our service providers operate, including the United States and Europe. Where required by law, we take steps to protect transferred information, such as contractual safeguards and security assessments. Some payment, cloud, AI, analytics, chat, and app update providers may process data outside your country of residence."
+          }
+        ]
+      },
+      {
+        "id": "changes-to-policy",
+        "title": "Changes to This Policy",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We may update this Privacy Policy from time to time. We will update the 'last updated' date shown on this page and, for material changes, notify you through the app or by email where appropriate. Your continued use of the Services after the effective date means you acknowledge the updated policy."
+          }
+        ]
+      },
+      {
+        "id": "contact-us",
+        "title": "Contact Us",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "If you have questions about this policy or want to exercise your data rights, contact Nushopa:"
+          },
+          {
+            "type": "link",
+            "prefix": "Privacy: ",
+            "text": "privacy@nushopa.com",
+            "href": "mailto:privacy@nushopa.com"
+          },
+          {
+            "type": "link",
+            "prefix": "Support: ",
+            "text": "support@nushopa.com",
+            "href": "mailto:support@nushopa.com"
+          },
+          {
+            "type": "link",
+            "prefix": "General enquiries: ",
+            "text": "info@nushopa.com",
+            "href": "mailto:info@nushopa.com"
+          },
+          {
+            "type": "p",
+            "text": "You can also use the Help & Support or Contact page in the app or on the website."
+          },
+          {
+            "type": "p",
+            "text": "Office: 14B, King Ologunkutere Street, Parkview Estate, Ikoyi, Lagos Island, Nigeria."
+          }
+        ]
+      }
+    ]
+  }
+}

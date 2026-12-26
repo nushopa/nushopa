@@ -164,10 +164,15 @@ const UserSignUp = () => {
         </div>
 
         <div className="text-[#121212/50] font-workSans text-[12px]">
-          By creating an account, you agree to Farm2Home{" "}
+          By creating an account, you agree to Nushopa&apos;s{" "}
           <a href="/terms-and-conditions" className="text-mainGreen">
-            Terms & Conditions
+            Terms &amp; Conditions
+          </a>{" "}
+          and{" "}
+          <a href="/privacy-policy" className="text-mainGreen">
+            Privacy Policy
           </a>
+          .
         </div>
 
         <button

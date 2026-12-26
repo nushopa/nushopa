@@ -47,14 +47,15 @@ export default function CookieBanner() {
         {/* ↓ Stack on mobile, row on sm+ */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed text-gray-500">
-            Nushopa uses cookies and other tracking technologies, including
-            session replay tools (&quot;Cookies&quot;), to gather information
-            about you and your device to improve our services, conduct analytics
-            to gain insights about how you interact with our websites and
-            services, evaluate and improve advertising, and enhance performance
-            and functionality.{" "}
-            <a href="/privacy" className="underline hover:text-gray-700">
-              Privacy Statement
+            Nushopa uses essential cookies to keep you signed in. With your
+            consent, we also use analytics cookies (Firebase Analytics) and,
+            where enabled, advertising and live-chat tools to understand how
+            our services are used and improve them.{" "}
+            <a
+              href="/privacy-policy"
+              className="underline hover:text-gray-700"
+            >
+              Privacy Policy
             </a>
             .
           </p>

@@ -31,6 +31,7 @@ const MainLayout = () => {
 
   const noHeaderRoutes = [
     "/privacy-policy",
+    "/terms-and-conditions",
     "/sign-in",
     "/sign-up",
     "/verify-otp",
