@@ -19,7 +19,7 @@ import { clearUser } from "../../../redux/user";
 import NotificationBell from "../../notification/NotificationBell";
 import LocationPicker from "../../location/LocationPicker";
 import AnnaLogo from "../../../assets/anna-logo.png";
-import Logo from "../../../assets/christmas_logo 2.png";
+import Logo from "../../../assets/nushopa_logo.png";
 
 const IngredientsLink = ({ align = "center", className = "" }) => (
   <Link
